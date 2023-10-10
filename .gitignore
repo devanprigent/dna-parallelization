@@ -1,0 +1,26 @@
+# Ignorer les fichiers binaires et les exécutables
+*.o
+*.out
+*.exe
+
+# Ignorer les fichiers de compilation générés par le compilateur C
+*.obj
+*.a
+*.so
+
+# Ignorer les fichiers de dépendances générés par le compilateur
+*.d
+
+# Ignorer les fichiers de sauvegarde créés par certains éditeurs de texte
+*~
+
+# Ignorer les fichiers de sortie générés lors de l'exécution du programme
+*.log
+
+# Ignorer les fichiers générés par les IDE ou éditeurs de code
+.vscode/
+.idea/
+
+# Ignorer les fichiers de build et les répertoires de build générés
+build/
+bin/
