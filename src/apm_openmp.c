@@ -82,7 +82,6 @@ int levenshtein(char *s1, char *s2, int len, int * column) {
         column[y] = y;
     }
 
-#pragma omp parallel for
     for (x = 1; x <= len; x++) {
         column[0] = x;
         lastdiag = x-1 ;
@@ -214,6 +213,7 @@ main( int argc, char ** argv )
           return 1 ;
       }
 
+#pragma omp parallel for schedule(dynamic) firstprivate(column, n_matches, size_pattern, buf)
       for ( j = 0 ; j < n_bytes ; j++ ) 
       {
           int distance = 0 ;
