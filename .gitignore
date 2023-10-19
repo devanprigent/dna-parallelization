@@ -24,4 +24,4 @@
 # Ignorer les fichiers de build et les répertoires de build générés
 build/
 bin/
-scripts/data.txt
+scripts/logs/*
