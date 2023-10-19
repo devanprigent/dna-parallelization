@@ -9,7 +9,6 @@
 #include <fcntl.h>
 #include <unistd.h>
 #include <sys/time.h>
-#include <omp.h>
 
 #define APM_DEBUG 0
 
@@ -73,19 +72,15 @@ read_input_file(char *filename, int *size)
 int levenshtein(char *s1, char *s2, int len, int *column)
 {
     unsigned int x, y, lastdiag, olddiag;
-    omp_set_nested(1);
 
-#pragma omp parallel for
     for (y = 1; y <= len; y++)
     {
         column[y] = y;
     }
-#pragma omp parallel for
     for (x = 1; x <= len; x++)
     {
         column[0] = x;
         lastdiag = x - 1;
-#pragma omp parallel for
         for (y = 1; y <= len; y++)
         {
             olddiag = column[y];
@@ -205,7 +200,6 @@ int main(int argc, char **argv)
             return 1;
         }
 
-#pragma omp parallel for
         for (j = 0; j < n_bytes; j++)
         {
             int distance = 0;
@@ -245,7 +239,7 @@ int main(int argc, char **argv)
     /*****
      * END MAIN LOOP
      ******/
-#pragma omp parallel for
+
     for (i = 0; i < nb_patterns; i++)
     {
         printf("Number of matches for pattern <%s>: %d\n",

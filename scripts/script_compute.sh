@@ -9,8 +9,8 @@ fi
 
 # SETTING
 program=$1
-approximation_factor=20
-dna_database="./dna/small_chrY.fa"
+approximation_factor=2
+dna_database="./dna/U00096.3.fasta"
 pattern1="./dna/line_chrY.fa"
 
 nth_max=$(hwloc-calc --number-of core all)
