@@ -82,6 +82,7 @@ int levenshtein(char *s1, char *s2, int len, int * column) {
         column[y] = y;
     }
 
+#pragma omp parallel for
     for (x = 1; x <= len; x++) {
         column[0] = x;
         lastdiag = x-1 ;

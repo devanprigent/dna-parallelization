@@ -31,7 +31,7 @@ seq_time_float=$(echo "$seq_time" | bc -l)
 
 echo "$program" > $result_file
 echo "tempseq $seq_time" >> $result_file 
-echo "nbprocs temps par speedup" >> $result_file
+echo "nbprocs time speedup" >> $result_file
 for nb_th in $(seq $nth_max); do
     th_time=$(grep 'APM done in' ${result_folder}${program}_${approximation_factor}_${nb_th}.log | awk '{print $4}')
     th_time_float=$(echo "$th_time" | bc -l)
