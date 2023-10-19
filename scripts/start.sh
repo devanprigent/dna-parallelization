@@ -2,7 +2,9 @@
 program="apm_openmp"
 
 # SETTING
-rm -r "./scripts/logs"
+if [ -d "./scripts/logs" ]; then
+    rm -r "./scripts/logs"
+fi
 mkdir -p "./scripts/logs"
 
 # COMPILATION
