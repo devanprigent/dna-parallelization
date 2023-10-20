@@ -7,7 +7,7 @@ dna_database="./dna/U00096.3.fasta"
 pattern1="./dna/line_chrY.fa"
 
 # SET NTHREADS
-nb_threads=2
+nb_threads=$(hwloc-calc --number-of core all)
 export OMP_NUM_THREADS=$nb_threads
 
 # COMPILATION
