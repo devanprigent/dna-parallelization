@@ -25,3 +25,7 @@
 build/
 bin/
 scripts/logs/*
+
+# Ignore binary
+apm
+apm_openmp
