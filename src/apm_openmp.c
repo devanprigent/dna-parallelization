@@ -108,6 +108,7 @@ int main(int argc, char **argv)
     double duration;
     int n_bytes;
     int *n_matches;
+    int chunk_size;
 
     /* Check number of arguments */
     if (argc < 4)
@@ -202,11 +203,15 @@ int main(int argc, char **argv)
             return 1;
         }
 
-#pragma omp parallel for schedule(dynamic) firstprivate(column, size_pattern, pattern, buf, n_bytes)
+        chunk_size = n_bytes / 64;
+        int local_matches;
+
+#pragma omp parallel for schedule(static, chunk_size) firstprivate(column, size_pattern, pattern, n_bytes)
         for (j = 0; j < n_bytes; j++)
         {
             int distance = 0;
-            int size;
+            int size = size_pattern;
+            int *local_column = (int *)malloc((size_pattern + 1) * sizeof(int));
 
 #if APM_DEBUG
             if (j % 100 == 0)
@@ -215,13 +220,12 @@ int main(int argc, char **argv)
             }
 #endif
 
-            size = size_pattern;
             if (n_bytes - j < size_pattern)
             {
                 size = n_bytes - j;
             }
 
-            distance = levenshtein(pattern[i], &buf[j], size, column);
+            distance = levenshtein(pattern[i], &buf[j], size, local_column);
 
             if (distance <= approx_factor)
             {
@@ -229,6 +233,7 @@ int main(int argc, char **argv)
 #pragma omp atomic
                 n_matches[i]++;
             }
+            free(local_column);
         }
 
         free(column);
