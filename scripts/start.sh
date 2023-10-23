@@ -12,7 +12,7 @@ gcc -o "$program" "./src/${program}.c" -fopenmp
 
 # SCRIPTS
 ./scripts/script_compute.sh "$program"
-python3 ./scripts/script_display.py
+python3 ./scripts/script_display.py "./scripts/logs/data.txt"
 
 # CLEANING
 rm "$program"

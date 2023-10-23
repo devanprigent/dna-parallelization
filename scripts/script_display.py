@@ -1,12 +1,18 @@
+import sys
 import pandas as pd
 import matplotlib.pyplot as plt
 
 # VARIABLES
 schedule = "dynamic"
-data_file="./scripts/logs/data.txt"
 xlabel='Number of Cores'
 ylabel='Speedup'
 title='DNA Comparison'
+
+if len(sys.argv) > 1:
+    data_file = sys.argv[1]
+else:
+    print("Usage: script_display.py <data.txt>")
+    exit()
 
 # READ DATA
 with open(data_file) as f:
