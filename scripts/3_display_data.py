@@ -6,16 +6,18 @@ import matplotlib.pyplot as plt
 import matplotlib as mpl
 
 # VARIABLES
+if len(sys.argv) > 1:
+    data_file = sys.argv[1]
+    schedule = sys.argv[2]
+    nb_executions = sys.argv[3]
+else:
+    print("Usage: script_display.py <data_file> <schedule> <nb_executions>")
+    exit()
+
 schedule = "dynamic"
 xlabel='Number of Cores'
 ylabel='Speedup'
-title='DNA Comparison'
-
-if len(sys.argv) > 1:
-    data_file = sys.argv[1]
-else:
-    print("Usage: script_display.py <data.txt>")
-    exit()
+title=f'Speedup for {schedule} scheduling on {nb_executions} executions'
 
 # READ DATA
 with open(data_file) as f:
@@ -26,7 +28,7 @@ with open(data_file) as f:
 data = df.groupby(["nbprocs"],as_index=False).agg(
     min=pd.NamedAgg(column="speedup", aggfunc="min"),
     max=pd.NamedAgg(column="speedup", aggfunc="max"),
-    mean=pd.NamedAgg(column="speedup", aggfunc=np.mean))
+    mean=pd.NamedAgg(column="speedup", aggfunc="mean"))
 data.reset_index(inplace=True)
 
 
