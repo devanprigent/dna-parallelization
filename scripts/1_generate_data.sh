@@ -31,7 +31,6 @@ elif [ "$type_parallelization" == "mpi" ]; then
   done
 fi
 
-
 # DISPLAYING RESULTS
 pattern="${result_folder}${program}_${approximation_factor}"
 path="${pattern}_1.log"
