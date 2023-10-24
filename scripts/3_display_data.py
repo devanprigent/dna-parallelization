@@ -30,8 +30,8 @@ if type_parallelization == "openmp":
     output_file=f'./Report/figures/working_{type_parallelization}_{ncores}_cores_{scheduling}_{chunk_size}_chunksize_{nb_executions}_executions.png'
     title=f'(OPENMP) Speedup for {scheduling} scheduling with chunk size of {chunk_size} ({nb_executions} executions)'
 elif type_parallelization == "mpi":
-    output_file=f'./Report/figures/working_{type_parallelization}_{ncores}_cores_{nprocs}_nprocs_{nb_executions}_executions.png'
-    title=f'(MPI) Speedup for {nprocs} procs ({nb_executions} executions)'
+    output_file=f'./Report/figures/working_{type_parallelization}_{nprocs}_nprocs_{nb_executions}_executions.png'
+    title=f'(MPI) Speedup ({nb_executions} executions)'
 
 # READ DATA
 with open(data_file) as f:
