@@ -232,6 +232,7 @@ int main(int argc, char **argv)
 
             if (distance <= approx_factor)
             {
+                #pragma omp atomic
                 local_match_count++;
             }
 
