@@ -51,7 +51,7 @@ echo "[INFO] END FORMATING DATA"
 echo "----------------------------"
 echo "[INFO] START DISPLAYING DATA"
 data_file="${pattern_path}_final.txt"
-python3 ./scripts/3_display_data.py "$data_file" "$ncores" "$type_parallelization" "$nb_executions" "$scheduling" "$chunk_size" 
+python3 ./scripts/3_display_data.py "$data_file" "$ncores" "$type_parallelization" "$nb_executions" "$nprocs"
 echo "[INFO] END DISPLAYING DATA"
 
 # CLEANING
