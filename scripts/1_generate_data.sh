@@ -25,7 +25,7 @@ for nb_th in $(seq $nth_max); do
       export OMP_NUM_THREADS=$nb_th
       ./${program} $approximation_factor $dna_database $pattern1 > "${result_folder}${program}_${approximation_factor}_${nb_th}.log"
     elif [ "$type_parallelization" == "mpi" ]; then
-      mpirun -np $nprocs -hostfile "./src/machines" ./${program} 1 $dna_database $pattern1
+      mpirun -np $nprocs -hostfile "./src/machines" ./${program} 1 $dna_database $pattern1 > "${result_folder}${program}_${approximation_factor}_${nb_th}.log"
     fi
 done
 

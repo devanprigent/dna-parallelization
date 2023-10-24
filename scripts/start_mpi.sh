@@ -28,7 +28,7 @@ mpicc -o "$program" "./src/${program}.c"
 # SCRIPTS
 echo "----------------------------"
 echo "[INFO] START PERFORMANCE MEASUREMENT"
-echo "[INFO] TYPE OF PARALLELIZATION = ${type_parallelization} ; NUMBER OF CORES = ${ncores}"
+echo "[INFO] TYPE OF PARALLELIZATION = ${type_parallelization} ; NUMBER OF PROCS = ${nprocs}"
 
 ## GENERATE DATA FILES WITH SEVERAL EXECUTIONS
 echo "----------------------------"
