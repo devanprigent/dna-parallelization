@@ -17,7 +17,7 @@ else:
 
 xlabel='Number of Cores'
 ylabel='Speedup'
-title=f'Speedup for {scheduling} scheduling with chunk size of {chunk_size}   [{nb_executions} executions]'
+title=f'Speedup for {scheduling} scheduling with chunk size of {chunk_size} ({nb_executions} executions)'
 
 # READ DATA
 with open(data_file) as f:
@@ -32,7 +32,7 @@ data = df.groupby(["nbprocs"],as_index=False).agg(
 data.reset_index(inplace=True)
 
 
-ax = data.plot(x='nbprocs', y='mean', style='-', color='blue', label='Actual Speedup', marker='o')
+ax = data.plot(x='nbprocs', y='mean', style='-', color='blue', label='Average Speedup', marker='o')
 data['nbprocs'].plot(ax=ax, style='--', color='r', label='Ideal Speedup')
 
 ax.fill_between(x='nbprocs', y1='min', y2='max', data=data,
