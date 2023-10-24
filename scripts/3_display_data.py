@@ -6,16 +6,21 @@ import matplotlib.pyplot as plt
 import matplotlib as mpl
 
 # VARIABLES
-schedule = "dynamic"
-xlabel='Number of Cores'
-ylabel='Speedup'
-title='DNA Comparison'
-
 if len(sys.argv) > 1:
     data_file = sys.argv[1]
+    ncores = sys.argv[2]
+    type_parallelization = sys.argv[3]
+    nb_executions = sys.argv[4]
+    scheduling = sys.argv[5]
+    chunk_size = sys.argv[6]
 else:
-    print("Usage: script_display.py <data.txt>")
+    print("Usage: script_display.py <data_file> <nb_cores> <type_parallelization> <nb_executions> <scheduling> <chunk_size>")
     exit()
+
+output_file=f'./Report/figures/working_{type_parallelization}_{ncores}_cores_{scheduling}_{chunk_size}_chunksize_{nb_executions}_executions.png'
+xlabel='Number of Cores'
+ylabel='Speedup'
+title=f'Speedup for {scheduling} scheduling with chunk size of {chunk_size} ({nb_executions} executions)'
 
 # READ DATA
 with open(data_file) as f:
@@ -26,11 +31,11 @@ with open(data_file) as f:
 data = df.groupby(["nbprocs"],as_index=False).agg(
     min=pd.NamedAgg(column="speedup", aggfunc="min"),
     max=pd.NamedAgg(column="speedup", aggfunc="max"),
-    mean=pd.NamedAgg(column="speedup", aggfunc=np.mean))
+    mean=pd.NamedAgg(column="speedup", aggfunc="mean"))
 data.reset_index(inplace=True)
 
 
-ax = data.plot(x='nbprocs', y='mean', style='-', color='blue', label='Actual Speedup', marker='o')
+ax = data.plot(x='nbprocs', y='mean', style='-', color='blue', label='Average Speedup', marker='o')
 data['nbprocs'].plot(ax=ax, style='--', color='r', label='Ideal Speedup')
 
 ax.fill_between(x='nbprocs', y1='min', y2='max', data=data,
@@ -40,4 +45,5 @@ plt.ylabel(ylabel)
 plt.title(title)
 plt.grid(True)
 plt.legend()
+plt.savefig(output_file)
 plt.show()

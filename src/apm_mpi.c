@@ -12,22 +12,21 @@
 #include <mpi.h>
 #define APM_DEBUG 0
 
-char * 
-read_input_file( char * filename, int * size )
+char *
+read_input_file(char *filename, int *size)
 {
-    char * buf ;
+    char *buf;
     off_t fsize;
-    int fd = 0 ;
-    int n_bytes = 1 ;
+    int fd = 0;
+    int n_bytes = 1;
 
     /* Open the text file */
-    fd = open( filename, O_RDONLY ) ;
-    if ( fd == -1 ) 
+    fd = open(filename, O_RDONLY);
+    if (fd == -1)
     {
-        fprintf( stderr, "Unable to open the text file <%s>\n", filename ) ;
-        return NULL ;
+        fprintf(stderr, "Unable to open the text file <%s>\n", filename);
+        return NULL;
     }
-
 
     /* Get the number of characters in the textfile */
     fsize = lseek(fd, 0, SEEK_END);
@@ -36,71 +35,67 @@ read_input_file( char * filename, int * size )
     /* TODO check return of lseek */
 
 #if APM_DEBUG
-    printf( "File length: %lld\n", fsize ) ;
+    printf("File length: %lld\n", fsize);
 #endif
 
     /* Allocate data to copy the target text */
-    buf = (char *)malloc( fsize * sizeof ( char ) ) ;
-    if ( buf == NULL ) 
+    buf = (char *)malloc(fsize * sizeof(char));
+    if (buf == NULL)
     {
-        fprintf( stderr, "Unable to allocate %ld byte(s) for main array\n",
-                fsize ) ;
-        return NULL ;
+        fprintf(stderr, "Unable to allocate %ld byte(s) for main array\n",
+                fsize);
+        return NULL;
     }
 
-    n_bytes = read( fd, buf, fsize ) ;
-    if ( n_bytes != fsize ) 
+    n_bytes = read(fd, buf, fsize);
+    if (n_bytes != fsize)
     {
-        fprintf( stderr, 
+        fprintf(stderr,
                 "Unable to copy %ld byte(s) from text file (%d byte(s) copied)\n",
-                fsize, n_bytes) ;
-        return NULL ;
+                fsize, n_bytes);
+        return NULL;
     }
 
 #if APM_DEBUG
-    printf( "Number of read bytes: %d\n", n_bytes ) ;
+    printf("Number of read bytes: %d\n", n_bytes);
 #endif
 
-    *size = n_bytes ;
+    *size = n_bytes;
 
+    close(fd);
 
-    close( fd ) ;
-
-
-    return buf ;
+    return buf;
 }
-
 
 #define MIN3(a, b, c) ((a) < (b) ? ((a) < (c) ? (a) : (c)) : ((b) < (c) ? (b) : (c)))
 
-int levenshtein(char *s1, char *s2, int len, int * column) {
+int levenshtein(char *s1, char *s2, int len, int *column)
+{
     unsigned int x, y, lastdiag, olddiag;
 
     for (y = 1; y <= len; y++)
     {
         column[y] = y;
     }
-    for (x = 1; x <= len; x++) {
+    for (x = 1; x <= len; x++)
+    {
         column[0] = x;
-        lastdiag = x-1 ;
-        for (y = 1; y <= len; y++) {
+        lastdiag = x - 1;
+        for (y = 1; y <= len; y++)
+        {
             olddiag = column[y];
             column[y] = MIN3(
-                    column[y] + 1, 
-                    column[y-1] + 1, 
-                    lastdiag + (s1[y-1] == s2[x-1] ? 0 : 1)
-                    );
+                column[y] + 1,
+                column[y - 1] + 1,
+                lastdiag + (s1[y - 1] == s2[x - 1] ? 0 : 1));
             lastdiag = olddiag;
-
         }
     }
-    return(column[len]);
+    return (column[len]);
 }
 
-
-
-
-int main(int argc, char **argv) {
+int main(int argc, char **argv)
+{
     char **pattern;
     char *filename;
     int approx_factor = 0;
@@ -116,7 +111,7 @@ int main(int argc, char **argv) {
     MPI_Comm_rank(MPI_COMM_WORLD, &rank);
     MPI_Comm_size(MPI_COMM_WORLD, &size);
 
-     /* Check number of arguments */
+    /* Check number of arguments */
     if (argc < 4)
     {
         printf("Usage: %s approximation_factor "
@@ -185,7 +180,7 @@ int main(int argc, char **argv) {
         return 1;
     }
 
-     /*****
+    /*****
      * BEGIN MAIN LOOP
      ******/
 
@@ -196,7 +191,7 @@ int main(int argc, char **argv) {
     {
 
         int size_pattern = strlen(pattern[i]);
-        //printf("size_pattern = %d\n",size_pattern);
+        // printf("size_pattern = %d\n",size_pattern);
 
         int *column;
 
@@ -210,44 +205,43 @@ int main(int argc, char **argv) {
             return 1;
         }
 
+        int data_per_process = n_bytes / size;
+        // printf("data_per_process = %d\n",data_per_process);
+        int start_index = rank * data_per_process;
+        // printf("start_index = %d\n",start_index);
+        int end_index = (rank == size - 1) ? n_bytes : start_index + data_per_process;
+        // printf("end_index = %d\n",end_index);
+        int local_match_count = 0;
+        // printf("local_match_count = %d\n",local_match_count);
 
+        for (int j = start_index; j < end_index; j++)
+        {
+            int distance = 0;
+            int size;
 
-    int data_per_process = n_bytes / size;
-   // printf("data_per_process = %d\n",data_per_process);
-    int start_index = rank * data_per_process;
-    //printf("start_index = %d\n",start_index);
-    int end_index = (rank == size - 1) ? n_bytes : start_index + data_per_process;
-   // printf("end_index = %d\n",end_index);
-    int local_match_count = 0;
-   // printf("local_match_count = %d\n",local_match_count);
+            size = size_pattern;
+            if (n_bytes - j < size)
+            {
+                size = n_bytes - j;
+            }
 
+            distance = levenshtein(pattern[0], &buf[j], size, column);
 
- 
-
-    for (int j = start_index; j < end_index; j++) {
-        int distance = 0;
-        int size;
-
-        size = size_pattern;
-        if (n_bytes - j < size) {
-            size = n_bytes - j;
+            if (distance <= approx_factor)
+            {
+                local_match_count++;
+            }
         }
 
-        distance = levenshtein(pattern[0], &buf[j], size, column);
+        // Reduction operation to sum all local counters
+        int total_match_count = 0;
+        //  printf("My rank is %d and I have a local count of = %d \n ",rank,local_match_count);
+        MPI_Reduce(&local_match_count, &total_match_count, 1, MPI_INT, MPI_SUM, 0, MPI_COMM_WORLD);
 
-        if (distance <= approx_factor) {
-            local_match_count++;
+        if (rank == 0)
+        {
+            n_matches[i] = total_match_count;
         }
-    }
-
-    // Reduction operation to sum all local counters
-    int total_match_count = 0;
-   //  printf("My rank is %d and I have a local count of = %d \n ",rank,local_match_count);
-    MPI_Reduce(&local_match_count, &total_match_count, 1, MPI_INT, MPI_SUM, 0, MPI_COMM_WORLD);
-
-    if (rank == 0) {
-        n_matches[i]=total_match_count;
-    }
 
         free(column);
     }
@@ -257,25 +251,21 @@ int main(int argc, char **argv) {
 
     duration = (t2.tv_sec - t1.tv_sec) + ((t2.tv_usec - t1.tv_usec) / 1e6);
 
-
     /*****
      * END MAIN LOOP
      ******/
 
-
-    if (rank == 0) {
-    printf("APM done in %lf s\n", duration);
-
-
-          for (i = 0; i < nb_patterns; i++)
+    if (rank == 0)
     {
-        printf("Number of matches for pattern <%s>: %d\n",
-               pattern[i], n_matches[i]);
+        printf("APM done in %lf s\n", duration);
+
+        for (i = 0; i < nb_patterns; i++)
+        {
+            printf("Number of matches for pattern <%s>: %d\n",
+                   pattern[i], n_matches[i]);
+        }
     }
 
-    }
-
-  
     free(n_matches);
 
     MPI_Finalize();

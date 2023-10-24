@@ -1,28 +1,26 @@
 #!/bin/bash
-# Script used to compute speedup in OpenMp accelerated applciations using 1 to N cores of your CPU.
 
 # ARGUMENTS
-if [ $# -ne 1 ]; then
-  echo "Usage: speedup.sh <program>"
+if [ $# -ne 2 ]; then
+  echo "Usage: 1_generate_data.sh <program> <result_file>"
   exit 1
 fi
 
-# SETTING
 program=$1
+result_file=$2
+
+# SETTING
 approximation_factor=1
 dna_database="./dna/U00096.3.fasta"
 pattern1="AAAAAAA"
-
 nth_max=$(hwloc-calc --number-of core all)
 result_folder="./scripts/logs/"
-result_file="./scripts/logs/data.txt"
-#nth_max=$(nproc)
 export GOMP_CPU_AFFINITY=$(hwloc-calc --physical-output --intersect PU --no-smt all)
 
 # COMPUTING
 for nb_th in $(seq $nth_max); do
     export OMP_NUM_THREADS=$nb_th
-    ./${program} $approximation_factor $dna_database $pattern1 |tee ${result_folder}${program}_${approximation_factor}_${nb_th}.log
+    ./${program} $approximation_factor $dna_database $pattern1 > "${result_folder}${program}_${approximation_factor}_${nb_th}.log"
 done
 
 # DISPLAYING RESULTS
