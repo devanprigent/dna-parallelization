@@ -29,3 +29,4 @@ scripts/logs/*
 # Ignore binary
 apm
 apm_openmp
+apm_mpi
