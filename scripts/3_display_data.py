@@ -8,13 +8,16 @@ import matplotlib as mpl
 # VARIABLES
 if len(sys.argv) > 1:
     data_file = sys.argv[1]
-    nb_executions = sys.argv[2]
-    scheduling = sys.argv[3]
-    chunk_size = sys.argv[4]
+    ncores = sys.argv[2]
+    type_parallelization = sys.argv[3]
+    nb_executions = sys.argv[4]
+    scheduling = sys.argv[5]
+    chunk_size = sys.argv[6]
 else:
-    print("Usage: script_display.py <data_file> <nb_executions> <scheduling> <chunk_size>")
+    print("Usage: script_display.py <data_file> <nb_cores> <type_parallelization> <nb_executions> <scheduling> <chunk_size>")
     exit()
 
+output_file=f'./Report/figures/working_{type_parallelization}_{ncores}_cores_{scheduling}_{chunk_size}_chunksize_{nb_executions}_executions.png'
 xlabel='Number of Cores'
 ylabel='Speedup'
 title=f'Speedup for {scheduling} scheduling with chunk size of {chunk_size} ({nb_executions} executions)'
@@ -42,4 +45,5 @@ plt.ylabel(ylabel)
 plt.title(title)
 plt.grid(True)
 plt.legend()
+plt.savefig(output_file)
 plt.show()
