@@ -1,0 +1,13 @@
+apm_openmp
+tempseq 0
+nbprocs time speedup
+1, , 
+2, , 
+1, , 
+2, , 
+1, , 
+2, , 
+1, , 
+2, , 
+1, , 
+2, , 

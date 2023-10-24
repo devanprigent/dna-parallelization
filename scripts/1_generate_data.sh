@@ -1,14 +1,15 @@
 #!/bin/bash
 
 # ARGUMENTS
-if [ $# -ne 3 ]; then
-  echo "Usage: 1_generate_data.sh <program> <result_file> <type_parallelization>"
+if [ $# -lt 3 ]; then
+  echo "Usage: 1_generate_data.sh <program> <result_file> <type_parallelization> <nprocs>"
   exit 1
 fi
 
 program=$1
 result_file=$2
 type_parallelization=$3
+nprocs=$4
 
 # SETTING
 approximation_factor=1
@@ -20,12 +21,11 @@ export GOMP_CPU_AFFINITY=$(hwloc-calc --physical-output --intersect PU --no-smt 
 
 # COMPUTING
 for nb_th in $(seq $nth_max); do
-    output_file="${result_folder}${program}_${approximation_factor}_${nb_th}.log"
-    if [ "$type_parallelization" == "openmp" ]; then 
+    if [ "$type_parallelization" == "openmp" ]; then
       export OMP_NUM_THREADS=$nb_th
-      ./${program} $approximation_factor $dna_database $pattern1 > $output_file
+      ./${program} $approximation_factor $dna_database $pattern1 > "${result_folder}${program}_${approximation_factor}_${nb_th}.log"
     elif [ "$type_parallelization" == "mpi" ]; then
-      mpirun -np 4 -hostfile "./src/machines" ./${program} 1 $dna_database $pattern1 > $output_file
+      mpirun -np $nprocs -hostfile "./src/machines" ./${program} 1 $dna_database $pattern1
     fi
 done
 
