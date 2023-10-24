@@ -10,6 +10,7 @@ nb_executions=$1
 nprocs=$2
 
 # VARIABLES
+nhosts=$(wc -l "./src/machines" | awk '{print $1}')
 type_parallelization="mpi"
 program="apm_mpi"
 nthreads=$(nproc)
@@ -51,7 +52,7 @@ echo "[INFO] END FORMATING DATA"
 echo "----------------------------"
 echo "[INFO] START DISPLAYING DATA"
 data_file="${pattern_path}_final.txt"
-python3 ./scripts/3_display_data.py "$data_file" "$ncores" "$type_parallelization" "$nb_executions" "$nprocs"
+python3 ./scripts/3_display_data.py "$data_file" "$ncores" "$type_parallelization" "$nb_executions" "$nprocs" "$nhosts"
 echo "[INFO] END DISPLAYING DATA"
 
 # CLEANING

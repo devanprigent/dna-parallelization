@@ -17,6 +17,7 @@ if len(sys.argv) > 1:
         chunk_size = sys.argv[6]
     elif type_parallelization == "mpi":
         nprocs=sys.argv[5]
+        nhosts=sys.argv[6]
 else:
     print("Usage: script_display.py <data_file> <nb_cores> <type_parallelization> <nb_executions> <scheduling> <chunk_size>")
     exit()
