@@ -108,7 +108,6 @@ int main(int argc, char **argv)
     double duration;
     int n_bytes;
     int *n_matches;
-    int chunk_size;
 
     /* Check number of arguments */
     if (argc < 4)
@@ -203,10 +202,9 @@ int main(int argc, char **argv)
             return 1;
         }
 
-        chunk_size = n_bytes / 64;
         int local_matches;
 
-#pragma omp parallel for schedule(static, chunk_size) firstprivate(column, size_pattern, pattern, n_bytes)
+#pragma omp parallel for schedule(SCHEDULING, CHUNK_SIZE) firstprivate(column, size_pattern, pattern, n_bytes)
         for (j = 0; j < n_bytes; j++)
         {
             int distance = 0;

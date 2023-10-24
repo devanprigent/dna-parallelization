@@ -8,16 +8,16 @@ import matplotlib as mpl
 # VARIABLES
 if len(sys.argv) > 1:
     data_file = sys.argv[1]
-    schedule = sys.argv[2]
-    nb_executions = sys.argv[3]
+    nb_executions = sys.argv[2]
+    scheduling = sys.argv[3]
+    chunk_size = sys.argv[4]
 else:
-    print("Usage: script_display.py <data_file> <schedule> <nb_executions>")
+    print("Usage: script_display.py <data_file> <nb_executions> <scheduling> <chunk_size>")
     exit()
 
-schedule = "dynamic"
 xlabel='Number of Cores'
 ylabel='Speedup'
-title=f'Speedup for {schedule} scheduling on {nb_executions} executions'
+title=f'Speedup for {scheduling} scheduling with chunk size of {chunk_size}   [{nb_executions} executions]'
 
 # READ DATA
 with open(data_file) as f:

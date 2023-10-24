@@ -1,9 +1,10 @@
 import sys
 
-if len(sys.argv) == 2:
+if len(sys.argv) == 3:
     files_path = sys.argv[1]
+    nb_executions = int(sys.argv[2])
 else:
-    print("Usage: 2_format_data.py <files_path>")
+    print("Usage: 2_format_data.py <files_path> <nb_executions>")
     exit()
     
 
@@ -25,7 +26,7 @@ def generate_formated_data(files_list, output_file):
                 output.write(f.read())
 
 def start():
-    files_list = generate_files_list(files_path,5)
+    files_list = generate_files_list(files_path,nb_executions)
     output_file = files_path + "_final.txt"
     generate_formated_data(files_list,output_file)
     print("[SUCCESS] Data generated")

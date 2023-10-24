@@ -1,5 +1,21 @@
+#!/bin/bash
+
 # ARGUMENTS
+if [ $# -ne 4 ]; then
+  echo "Usage: start.sh <type_parallelization> <nb_executions> <scheduling> <chunk_size>"
+  exit 1
+fi
+
+type_parallelization=$1
+nb_executions=$2
+scheduling=$3
+chunk_size=$4
+
+# VARIABLES
 program="apm_openmp"
+nthreads=$(nproc)
+ncores=$(echo "$nthreads/2" | bc)
+pattern_path="./Report/data/working_${type_parallelization}_${ncores}_cores_${scheduling}_${chunk_size}_chunk"
 
 # SETTING
 if [ -d "./scripts/logs" ]; then
@@ -8,14 +24,7 @@ fi
 mkdir -p "./scripts/logs"
 
 # COMPILATION
-gcc -o "$program" "./src/${program}.c" -fopenmp
-
-# VARIABLES
-nthreads=$(nproc)
-ncores=$(echo "$nthreads/2" | bc)
-schedule="guided"
-pattern_path="./Report/data/working_openmp_${ncores}_cores_${schedule}"
-nb_executions=5
+gcc -o "$program" "./src/${program}.c" -fopenmp -DSCHEDULING=$scheduling -DCHUNK_SIZE=$chunk_size
 
 # SCRIPTS
 
@@ -33,14 +42,14 @@ echo "[INFO] END COMPUTING DATA"
 ## GATHER ALL DATA IN ONE FILE
 echo "----------------------------"
 echo "[INFO] START FORMATING DATA"
-python3 ./scripts/2_format_data.py "$pattern_path"
+python3 ./scripts/2_format_data.py "$pattern_path" $nb_executions
 echo "[INFO] END FORMATING DATA"
 
 ## DISPLAY DATA
 echo "----------------------------"
 echo "[INFO] START DISPLAYING DATA"
 data_file="${pattern_path}_final.txt"
-python3 ./scripts/3_display_data.py "$data_file" "$schedule" "$nb_executions"
+python3 ./scripts/3_display_data.py "$data_file" "$nb_executions" "$scheduling" "$chunk_size" 
 echo "[INFO] END DISPLAYING DATA"
 
 # CLEANING
