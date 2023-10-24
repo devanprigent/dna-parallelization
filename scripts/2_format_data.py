@@ -29,6 +29,6 @@ def start():
     files_list = generate_files_list(files_path,nb_executions)
     output_file = files_path + "_final.txt"
     generate_formated_data(files_list,output_file)
-    print("[SUCCESS] Data generated")
+    print("[INFO] DATA GENERATED")
 
 start()
