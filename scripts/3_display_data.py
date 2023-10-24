@@ -46,9 +46,9 @@ data = df.groupby(["nbprocs"],as_index=False).agg(
     mean=pd.NamedAgg(column="speedup", aggfunc="mean"))
 data.reset_index(inplace=True)
 ax = data.plot(x='nbprocs', y='mean', style='-', color='blue', label='Average Speedup', marker='o')
-data['nbprocs'].plot(ax=ax, style='--', color='r', label='Ideal Speedup')
 ax.fill_between(x='nbprocs', y1='min', y2='max', data=data,
                 color=mpl.colors.to_rgba('red', 0.15))
+plt.plot(data['x'], data['y'], style='--', color='r', label='Ideal Speedup')
 plt.xlabel(xlabel)
 plt.ylabel(ylabel)
 plt.title(title)
