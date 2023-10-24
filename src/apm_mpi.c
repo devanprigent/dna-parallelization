@@ -161,9 +161,9 @@ int main(int argc, char **argv)
         strncpy(pattern[i], argv[i + 3], (l + 1));
     }
 
-    printf("Approximate Pattern Mathing: "
+    /*printf("Approximate Pattern Mathing: "
            "looking for %d pattern(s) in file %s w/ distance of %d\n",
-           nb_patterns, filename, approx_factor);
+           nb_patterns, filename, approx_factor);*/
 
     buf = read_input_file(filename, &n_bytes);
     if (buf == NULL)
