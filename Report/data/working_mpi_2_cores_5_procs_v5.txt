@@ -1,5 +1,0 @@
-apm_mpi
-tempseq 
-nbprocs time speedup
-1, , 
-2, , 
