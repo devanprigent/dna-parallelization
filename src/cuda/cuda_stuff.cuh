@@ -1,16 +1,16 @@
-#ifndef cuda_stuff_H
-#define cuda_stuff_H
-
 #include <stdio.h>
 #include <stdlib.h>
 #include <cuda.h>
 #include <cuda_runtime.h>
 
+#ifndef cuda_stuff_H
+#define cuda_stuff_H
+
 // MACRO TO DEBUG CUDA FUNCTIONS
 /** Error checking,
  *  taken from https://stackoverflow.com/questions/14038589/what-is-the-canonical-way-to-check-for-errors-using-the-cuda-runtime-api
  */
-#define gpuErrCheck(ans)                      \
+#define gpuErrchk(ans)                        \
     {                                         \
         gpuAssert((ans), __FILE__, __LINE__); \
     }
