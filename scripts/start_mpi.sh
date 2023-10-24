@@ -26,9 +26,8 @@ mkdir -p "./scripts/logs"
 mpicc -o "$program" "./src/${program}.c"
 
 # SCRIPTS
-
 echo "----------------------------"
-echo "[INFO] START PERFORMANCE MESUREMENT"
+echo "[INFO] START PERFORMANCE MEASUREMENT"
 echo "[INFO] TYPE OF PARALLELIZATION = ${type_parallelization} ; NUMBER OF CORES = ${ncores}"
 
 ## GENERATE DATA FILES WITH SEVERAL EXECUTIONS

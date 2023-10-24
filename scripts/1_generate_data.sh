@@ -30,13 +30,16 @@ for nb_th in $(seq $nth_max); do
 done
 
 # DISPLAYING RESULTS
-seq_time=$(grep 'APM done in' ${result_folder}${program}_${approximation_factor}_1.log | awk '{print $4}')
+pattern="${result_folder}${program}_${approximation_factor}"
+path="${pattern}_1.log"
+seq_time=$(grep 'APM done in' $path | awk '{print $4}')
 seq_time_float=$(echo "$seq_time" | bc -l)
 echo "$program" > $result_file
 echo "tempseq $seq_time" >> $result_file 
 echo "nbprocs time speedup" >> $result_file
 for nb_th in $(seq $nth_max); do
-    th_time=$(grep 'APM done in' ${result_folder}${program}_${approximation_factor}_${nb_th}.log | awk '{print $4}')
+    path="${pattern}_${nb_th}.log"
+    th_time=$(grep 'APM done in' ${path}| awk '{print $4}')
     th_time_float=$(echo "$th_time" | bc -l)
     speedup=$(bc -l <<< "$seq_time_float / $th_time_float")
     echo -e "$nb_th, $th_time, $speedup" >> $result_file

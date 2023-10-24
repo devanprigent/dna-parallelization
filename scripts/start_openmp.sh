@@ -27,9 +27,8 @@ mkdir -p "./scripts/logs"
 gcc -o "$program" "./src/${program}.c" -fopenmp -DSCHEDULING=$scheduling -DCHUNK_SIZE=$chunk_size
 
 # SCRIPTS
-
 echo "----------------------------"
-echo "[INFO] START PERFORMANCE MESUREMENT"
+echo "[INFO] START PERFORMANCE MEASUREMENT"
 echo "[INFO] TYPE OF PARALLELIZATION = ${type_parallelization} ; NUMBER OF EXECUTIONS = ${nb_executions} ; SCHEDULING = ${scheduling} ; CHUNK SIZE = ${chunk_size}"
 
 ## GENERATE DATA FILES WITH SEVERAL EXECUTIONS
