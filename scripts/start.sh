@@ -28,6 +28,10 @@ gcc -o "$program" "./src/${program}.c" -fopenmp -DSCHEDULING=$scheduling -DCHUNK
 
 # SCRIPTS
 
+echo "----------------------------"
+echo "START PERFORMANCE MESUREMENT"
+echo "[TYPE OF PARALLELIZATION = ${type_parallelization} ; NUMBER OF EXECUTIONS = ${nb_executions} ; SCHEDULING = ${scheduling} ; CHUNK SIZE = ${chunk_size}]"
+
 ## GENERATE DATA FILES WITH SEVERAL EXECUTIONS
 echo "----------------------------"
 echo "[INFO] START COMPUTING DATA"
