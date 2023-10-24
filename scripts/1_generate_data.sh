@@ -15,21 +15,26 @@ nprocs=$4
 approximation_factor=1
 dna_database="./dna/U00096.3.fasta"
 pattern1="AAAAAAA"
-nth_max=$(hwloc-calc --number-of core all)
 result_folder="./scripts/logs/"
 export GOMP_CPU_AFFINITY=$(hwloc-calc --physical-output --intersect PU --no-smt all)
 
 # COMPUTING
+nth_max=0
 if [ "$type_parallelization" == "openmp" ]; then
-  for nb_th in $(seq $nth_max); do
+  nth_max=$(hwloc-calc --number-of core all)
+elif [ "$type_parallelization" == "mpi" ]; then
+  nth_max=$nprocs
+fi
+
+# COMPUTING
+for nb_th in $(seq $nth_max); do
+    if [ "$type_parallelization" == "openmp" ]; then
       export OMP_NUM_THREADS=$nb_th
       ./${program} $approximation_factor $dna_database $pattern1 > "${result_folder}${program}_${approximation_factor}_${nb_th}.log"
-  done
-elif [ "$type_parallelization" == "mpi" ]; then
-  for nb_th in $(seq $nprocs); do
-      mpirun -np $nb_th -hostfile "./src/machines" ./${program} 1 $dna_database $pattern1 > "${result_folder}${program}_${approximation_factor}_${nb_th}.log"
-  done
-fi
+    elif [ "$type_parallelization" == "mpi" ]; then
+      mpirun -np $nprocs -hostfile "./src/machines" ./${program} 1 $dna_database $pattern1 > "${result_folder}${program}_${approximation_factor}_${nb_th}.log"
+    fi
+done
 
 # DISPLAYING RESULTS
 pattern="${result_folder}${program}_${approximation_factor}"
