@@ -38,7 +38,7 @@ for ((i=1; i<$nb_executions+1; i++))
 do
     output_file="${pattern_path}_v${i}.txt"
     ./scripts/1_generate_data.sh "$program" "$output_file" "$type_parallelization"
-    echo "[INFO] EXECUTION NUMBER ${i} DONE"
+    echo "[INFO] EXECUTION N°${i} DONE"
 done
 echo "[INFO] END COMPUTING DATA"
 
