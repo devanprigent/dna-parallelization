@@ -204,47 +204,54 @@ int main(int argc, char **argv)
                     (size_pattern + 1) * sizeof(int));
             return 1;
         }
+        if(rank==0){
 
-        int data_per_process = n_bytes / size;
-int extra_data = n_bytes % size; // Calculer le reste des données
-int start_index = rank * data_per_process + (rank < extra_data ? rank : extra_data);
-printf("start index = %d",start_index);
-int end_index = start_index + data_per_process + (rank < extra_data ? 1 : 0);
-printf("start index = %d",end_index);
+        }
+        int data_per_process = (n_bytes + size - 1) / size; 
+        int start_index = rank * data_per_process;
+        int end_index = start_index + data_per_process;
 
+        if (end_index > n_bytes) {
+        end_index = n_bytes;
+        }
 
-// Vérifier si l'indice de fin ne dépasse pas la taille totale des données
-if (end_index > n_bytes) {
-    end_index = n_bytes;
-}
+        if (rank > 0) {
+        start_index += 1;
+        }
 
-int local_match_count = 0;
+        int local_match_count = 0;
 
-for (int j = start_index; j < end_index; j++) {
-    int distance = 0;
-    int size = size_pattern;
-    
-    if (n_bytes - j < size) {
-        size = n_bytes - j;
-    }
+        for (int j = start_index; j < end_index; j++)
+        {
+            int distance = 0;
+            int size;
 
-    distance = levenshtein(pattern[0], &buf[j], size, column);
+            size = size_pattern;
+            if (n_bytes - j < size)
+            {
+                size = n_bytes - j;
+            }
 
-    if (distance <= approx_factor) {
-        local_match_count++;
-    }
-}
+            distance = levenshtein(pattern[0], &buf[j], size, column);
 
-// Reduction operation to sum all local counters
-int total_match_count = 0;
+            if (distance <= approx_factor)
+            {
+                local_match_count++;
+            }
+        }
 
-MPI_Reduce(&local_match_count, &total_match_count, 1, MPI_INT, MPI_SUM, 0, MPI_COMM_WORLD);
+        // Reduction operation to sum all local counters
+        int total_match_count = 0;
+        //printf("My rank is %d :I started at %d and I finished at %d. I have a local count of = %d \n ",rank,start_index,end_index,local_match_count);
+        MPI_Reduce(&local_match_count, &total_match_count, 1, MPI_INT, MPI_SUM, 0, MPI_COMM_WORLD);
 
-if (rank == 0) {
-    n_matches[i] = total_match_count;
-}
+        if (rank == 0)
+        {
+            n_matches[i] = total_match_count;
+        }
 
-free(column);
+        free(column);
+
     }
 
     /* Timer stop */
