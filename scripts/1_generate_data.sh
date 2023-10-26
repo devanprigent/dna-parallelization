@@ -24,6 +24,8 @@ if [ "$type_parallelization" == "openmp" ]; then
   nth_max=$(hwloc-calc --number-of core all)
 elif [ "$type_parallelization" == "mpi" ]; then
   nth_max=$nprocs
+elif [ "$type_parallelization" == "openmpi" ]; then
+  nth_max=$(hwloc-calc --number-of core all)
 fi
 
 # COMPUTING
@@ -33,6 +35,9 @@ for nb_th in $(seq $nth_max); do
       ./${program} $approximation_factor $dna_database $pattern1 > "${result_folder}${program}_${approximation_factor}_${nb_th}.log"
     elif [ "$type_parallelization" == "mpi" ]; then
       mpirun -np $nb_th -hostfile "./src/machines" ./${program} 1 $dna_database $pattern1 > "${result_folder}${program}_${approximation_factor}_${nb_th}.log"
+    elif [ "$type_parallelization" == "openmpi" ]; then
+      export OMP_NUM_THREADS=$nb_th
+      mpirun -np $nprocs -hostfile "./src/machines" ./${program} 1 $dna_database $pattern1 > "${result_folder}${program}_${approximation_factor}_${nb_th}.log"
     fi
 done
 
