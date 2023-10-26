@@ -206,44 +206,45 @@ int main(int argc, char **argv)
         }
 
         int data_per_process = n_bytes / size;
-        // printf("data_per_process = %d\n",data_per_process);
-        int start_index = rank * data_per_process;
-        // printf("start_index = %d\n",start_index);
-        int end_index = (rank == size - 1) ? n_bytes : start_index + data_per_process;
-        // printf("end_index = %d\n",end_index);
-        int local_match_count = 0;
-        // printf("local_match_count = %d\n",local_match_count);
+int extra_data = n_bytes % size; // Calculer le reste des données
+int start_index = rank * data_per_process + (rank < extra_data ? rank : extra_data);
+printf("start index = %d",start_index);
+int end_index = start_index + data_per_process + (rank < extra_data ? 1 : 0);
+printf("start index = %d",end_index);
 
-        for (int j = start_index; j < end_index; j++)
-        {
-            int distance = 0;
-            int size;
 
-            size = size_pattern;
-            if (n_bytes - j < size)
-            {
-                size = n_bytes - j;
-            }
+// Vérifier si l'indice de fin ne dépasse pas la taille totale des données
+if (end_index > n_bytes) {
+    end_index = n_bytes;
+}
 
-            distance = levenshtein(pattern[0], &buf[j], size, column);
+int local_match_count = 0;
 
-            if (distance <= approx_factor)
-            {
-                local_match_count++;
-            }
-        }
+for (int j = start_index; j < end_index; j++) {
+    int distance = 0;
+    int size = size_pattern;
+    
+    if (n_bytes - j < size) {
+        size = n_bytes - j;
+    }
 
-        // Reduction operation to sum all local counters
-        int total_match_count = 0;
-        //  printf("My rank is %d and I have a local count of = %d \n ",rank,local_match_count);
-        MPI_Reduce(&local_match_count, &total_match_count, 1, MPI_INT, MPI_SUM, 0, MPI_COMM_WORLD);
+    distance = levenshtein(pattern[0], &buf[j], size, column);
 
-        if (rank == 0)
-        {
-            n_matches[i] = total_match_count;
-        }
+    if (distance <= approx_factor) {
+        local_match_count++;
+    }
+}
 
-        free(column);
+// Reduction operation to sum all local counters
+int total_match_count = 0;
+
+MPI_Reduce(&local_match_count, &total_match_count, 1, MPI_INT, MPI_SUM, 0, MPI_COMM_WORLD);
+
+if (rank == 0) {
+    n_matches[i] = total_match_count;
+}
+
+free(column);
     }
 
     /* Timer stop */
