@@ -112,10 +112,8 @@ int main(int argc, char **argv)
     MPI_Comm_rank(MPI_COMM_WORLD, &rank);
     MPI_Comm_size(MPI_COMM_WORLD, &size);
 
-    // Obtenez le nombre maximal de threads
-    int max_threads = omp_get_max_threads();
     // Définir le nombre de threads
-    omp_set_num_threads(max_threads);
+    omp_set_num_threads(6);
 
     /* Check number of arguments */
     if (argc < 4)
