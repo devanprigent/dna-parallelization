@@ -13,9 +13,8 @@
 # ./scripts/start_openmp.sh 10 "guided" 1024
 
 # MPI
-./scripts/start_mpi.sh 10 4
-./scripts/start_mpi.sh 10 5
-./scripts/start_mpi.sh 10 6
-./scripts/start_mpi.sh 10 10
-./scripts/start_mpi.sh 10 12
-./scripts/start_mpi.sh 10 24
+for ((i=24; i>=4; i--))
+do
+    ./scripts/start_mpi.sh 5 $i
+  echo $i
+done
