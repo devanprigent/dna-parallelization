@@ -57,4 +57,5 @@ plt.title(title)
 plt.grid(True)
 plt.legend()
 plt.savefig(output_file)
-plt.show()
+# Save the figure without plotting it
+#plt.show()
