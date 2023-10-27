@@ -1,4 +1,0 @@
-apm_mpi
-tempseq 1.060702
-nbprocs time speedup
-1, 1.060702, 1.00000000000000000000

@@ -14,7 +14,7 @@ fi
 # SETTING
 approximation_factor=1
 dna_database="./dna/U00096.3.fasta"
-pattern_dna="./dna/line_chrY.fa"
+pattern_dna="AAAAAAA"
 result_folder="./scripts/logs/"
 
 # COMPUTING
@@ -24,18 +24,21 @@ for nb_hosts in $(seq $nb_hosts_max); do
     done
 done
 
-# # DISPLAYING RESULTS
-# pattern="${result_folder}${program}"
-# path="${pattern}_1.log"
-# seq_time=$(grep 'APM done in' $path | awk '{print $4}')
-# seq_time_float=$(echo "$seq_time" | bc -l)
-# echo "$program" > $result_file
-# echo "tempseq $seq_time" >> $result_file 
-# echo "nbprocs time speedup" >> $result_file
-# for nb_th in $(seq $nth_max); do
-#     path="${pattern}_${nb_th}.log"
-#     th_time=$(grep 'APM done in' ${path}| awk '{print $4}')
-#     th_time_float=$(echo "$th_time" | bc -l)
-#     speedup=$(bc -l <<< "$seq_time_float / $th_time_float")
-#     echo -e "$nb_th, $th_time, $speedup" >> $result_file
-# done
+# DISPLAYING RESULTS
+pattern="${result_folder}${program}"
+path="${pattern}_1_1.log"
+seq_time=$(grep 'APM done in' $path | awk '{print $4}')
+seq_time_float=$(echo "$seq_time" | bc -l)
+echo "$program" > $result_file
+echo "tempseq $seq_time" >> $result_file 
+echo "nb_hosts nb_threads_per_host time speedup" >> $result_file
+
+for nb_hosts in $(seq $nb_hosts_max); do
+    for nb_threads_per_host in $(seq $nb_threads_max_per_host); do
+        path="${pattern}_${nb_hosts}_${nb_threads_per_host}.log"
+        th_time=$(grep 'APM done in' ${path}| awk '{print $4}')
+        th_time_float=$(echo "$th_time" | bc -l)     
+        speedup=$(bc -l <<< "$seq_time_float / $th_time_float")
+        echo -e "$nb_hosts,$nb_threads_per_host, $th_time, $speedup" >> $result_file
+    done
+done
