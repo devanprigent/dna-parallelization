@@ -1,7 +1,7 @@
 #!/bin/bash
 
 # ARGUMENTS
-if [ $# -lt 3 ]; then
+if [ $# -ne 4 ]; then
     echo "Usage: 1_generate_data.sh <program> <result_file> <nb_hosts_max> <nb_threads_max_per_host>"
     exit 1
 else

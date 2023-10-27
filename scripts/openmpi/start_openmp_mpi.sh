@@ -1,21 +1,22 @@
 #!/bin/bash
 
 # ARGUMENTS
-if [ $# -ne 4 ]; then
-  echo "Usage: start_openmp_mpi.sh <nb_executions> <scheduling> <chunk_size> <nprocs>"
+if [ $# -ne 5 ]; then
+  echo "Usage: start_openmp_mpi.sh <nb_executions> <scheduling> <chunk_size> <nb_hosts_max> <nb_threads_max_per_host>"
   exit 1
 else
   nb_executions=$1
   scheduling=$2
   chunk_size=$3
-  nprocs=$4
+  nb_hosts_max=$4
+  nb_threads_max_per_host=$5
 fi
 
 # VARIABLES
 nhosts=$(wc -l "./src/machines" | awk '{print $1}')
 type_parallelization="openmpi"
 program="apm_openmp_mpi"
-pattern_path="./Report/data/${type_parallelization}_${scheduling}_${chunk_size}_chunk_${nprocs}_nprocs"
+pattern_path="./Report/data/${type_parallelization}_${scheduling}_${chunk_size}_chunk"
 
 # SETTING
 if [ -d "./scripts/logs" ]; then
@@ -40,7 +41,7 @@ echo "[INFO] START COMPUTING DATA"
 for ((i=1; i<$nb_executions+1; i++))
 do
     output_file="${pattern_path}_v${i}.txt"
-    ./scripts/openmpi/generate_data_openmpi.sh "$program" "$output_file" $nprocs
+    ./scripts/openmpi/generate_data_openmpi.sh "$program" "$output_file" $nb_hosts_max $nb_threads_max_per_host
     echo "[INFO] EXECUTION N°${i} DONE"
 done
 echo "[INFO] END COMPUTING DATA"
