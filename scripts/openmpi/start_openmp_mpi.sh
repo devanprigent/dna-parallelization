@@ -38,25 +38,14 @@ echo "[INFO] TYPE OF PARALLELIZATION = ${type_parallelization} ; NUMBER OF EXECU
 ## GENERATE DATA FILES WITH SEVERAL EXECUTIONS
 echo "----------------------------"
 echo "[INFO] START COMPUTING DATA"
-for ((i=1; i<$nb_executions+1; i++))
-do
-    output_file="${pattern_path}_v${i}.txt"
-    ./scripts/openmpi/generate_data_openmpi.sh "$program" "$output_file" $nb_hosts_max $nb_threads_max_per_host
-    echo "[INFO] EXECUTION N°${i} DONE"
-done
+output_file="${pattern_path}_final.txt"
+./scripts/openmpi/generate_data_openmpi.sh "$program" "$output_file" $nb_hosts_max $nb_threads_max_per_host
 echo "[INFO] END COMPUTING DATA"
-
-## GATHER ALL DATA IN ONE FILE
-echo "----------------------------"
-echo "[INFO] START FORMATING DATA"
-python3 ./scripts/common/format_data.py "$pattern_path" $nb_executions
-echo "[INFO] END FORMATING DATA"
 
 ## DISPLAY DATA
 echo "----------------------------"
 echo "[INFO] START DISPLAYING DATA"
-data_file="${pattern_path}_final.txt"
-python3 ./scripts/common/display_data.py "$data_file" "$ncores" "$type_parallelization" "$nb_executions" "$scheduling" "$chunk_size" "$nhosts"
+python3 ./scripts/common/display_data_openmp_mpi.py "$output_file" "$ncores" "$type_parallelization" "$nb_executions" "$scheduling" "$chunk_size" "$nhosts"
 echo "[INFO] END DISPLAYING DATA"
 
 # CLEANING
