@@ -10,6 +10,7 @@
 #include <unistd.h>
 #include <sys/time.h>
 #include <mpi.h>
+#include<math.h>
 #define APM_DEBUG 0
 
 char *
@@ -207,18 +208,13 @@ int main(int argc, char **argv)
         if(rank==0){
 
         }
-        int data_per_process = (n_bytes + size - 1) / size; 
+        int data_per_process = ceil((double)n_bytes / size);
         int start_index = rank * data_per_process;
-        int end_index = start_index + data_per_process;
+        int end_index = (rank+1) * data_per_process-1;
 
         if (end_index > n_bytes) {
         end_index = n_bytes;
         }
-
-        if (rank > 0) {
-        start_index += 1;
-        }
-
         int local_match_count = 0;
 
         for (int j = start_index; j < end_index; j++)
