@@ -31,7 +31,7 @@ seq_time=$(grep 'APM done in' $path | awk '{print $4}')
 seq_time_float=$(echo "$seq_time" | bc -l)
 echo "$program" > $result_file
 echo "tempseq $seq_time" >> $result_file 
-echo "nbprocs time speedup" >> $result_file
+echo "nb_hosts nb_threads_per_host time speedup" >> $result_file
 
 for nb_hosts in $(seq $nb_hosts_max); do
     for nb_threads_per_host in $(seq $nb_threads_max_per_host); do
@@ -40,4 +40,5 @@ for nb_hosts in $(seq $nb_hosts_max); do
         th_time_float=$(echo "$th_time" | bc -l)     
         speedup=$(bc -l <<< "$seq_time_float / $th_time_float")
         echo -e "$nb_hosts,$nb_threads_per_host, $th_time, $speedup" >> $result_file
+    done
 done
