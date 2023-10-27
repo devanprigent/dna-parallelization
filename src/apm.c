@@ -215,7 +215,7 @@ int main(int argc, char **argv)
             size = size_pattern;
             if (n_bytes - j < size_pattern)
             {
-                size = n_bytes - j;
+                continue;
             }
 
             distance = levenshtein(pattern[i], &buf[j], size, column);

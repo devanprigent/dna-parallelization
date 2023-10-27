@@ -225,13 +225,15 @@ int main(int argc, char **argv)
             size = size_pattern;
             if (n_bytes - j < size)
             {
-                size = n_bytes - j;
+                continue;
             }
 
             distance = levenshtein(pattern[0], &buf[j], size, column);
+            //printf("I am process %d, currently Processing %s and %s\n",rank,pattern[0],&buf[j]);
 
             if (distance <= approx_factor)
             {
+                //printf("I am process %d, found a match at pattern %s with distance %d\n",rank,&buf[j],distance);
                 local_match_count++;
             }
         }
