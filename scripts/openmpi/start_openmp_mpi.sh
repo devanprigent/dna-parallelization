@@ -1,15 +1,14 @@
 #!/bin/bash
 
 # ARGUMENTS
-if [ $# -ne 5 ]; then
-  echo "Usage: start_openmp_mpi.sh <nb_executions> <scheduling> <chunk_size> <nb_hosts_max> <nb_threads_max_per_host>"
+if [ $# -ne 4 ]; then
+  echo "Usage: start_openmp_mpi.sh <scheduling> <chunk_size> <nb_hosts_max> <nb_threads_max_per_host>"
   exit 1
 else
-  nb_executions=$1
-  scheduling=$2
-  chunk_size=$3
-  nb_hosts_max=$4
-  nb_threads_max_per_host=$5
+  scheduling=$1
+  chunk_size=$2
+  nb_hosts_max=$3
+  nb_threads_max_per_host=$4
 fi
 
 # VARIABLES
@@ -33,7 +32,7 @@ echo "[INFO] COMPILATED"
 # SCRIPTS
 echo "----------------------------"
 echo "[INFO] START PERFORMANCE MEASUREMENT"
-echo "[INFO] TYPE OF PARALLELIZATION = ${type_parallelization} ; NUMBER OF EXECUTIONS = ${nb_executions} ; SCHEDULING = ${scheduling} ; CHUNK SIZE = ${chunk_size} ; NUMBER OF PROCS = ${nprocs}"
+echo "[INFO] TYPE OF PARALLELIZATION = ${type_parallelization} ; SCHEDULING = ${scheduling} ; CHUNK SIZE = ${chunk_size}"
 
 ## GENERATE DATA FILES WITH SEVERAL EXECUTIONS
 echo "----------------------------"
@@ -45,7 +44,7 @@ echo "[INFO] END COMPUTING DATA"
 ## DISPLAY DATA
 echo "----------------------------"
 echo "[INFO] START DISPLAYING DATA"
-python3 ./scripts/common/display_data_openmp_mpi.py "$output_file" "$ncores" "$type_parallelization" "$nb_executions" "$scheduling" "$chunk_size" "$nhosts"
+python3 ./scripts/openmpi/display_data_openmp_mpi.py "$output_file" "$scheduling" "$chunk_size" $nb_hosts_max $nb_threads_max_per_host
 echo "[INFO] END DISPLAYING DATA"
 
 # CLEANING

@@ -14,7 +14,7 @@ fi
 # SETTING
 approximation_factor=1
 dna_database="./dna/U00096.3.fasta"
-pattern_dna="./dna/line_chrY.fa"
+pattern_dna="AAAAAAA"
 result_folder="./scripts/logs/"
 
 # COMPUTING

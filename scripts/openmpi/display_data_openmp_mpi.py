@@ -9,20 +9,19 @@ import matplotlib as mpl
 # ARGUMENTS
 if len(sys.argv) > 1:
     data_file = sys.argv[1]
-    nb_executions = sys.argv[2]
-    scheduling = sys.argv[3]
-    chunk_size = sys.argv[4]
-    nb_hosts_max = sys.argv[5]
-    nb_threads_max_per_host = sys.argv[6]
+    scheduling = sys.argv[2]
+    chunk_size = sys.argv[3]
+    nb_hosts_max = sys.argv[4]
+    nb_threads_max_per_host = sys.argv[5]
 else:
-    print("Usage: script_display.py <data_file> <nb_executions> <scheduling> <chunk_size> <nb_hosts_max> <nb_threads_max_per_host>")
+    print("Usage: script_display_openmpi.py <data_file> <scheduling> <chunk_size> <nb_hosts_max> <nb_threads_max_per_host>")
     exit()
 
 # VARIABLES
 xlabel='Number of Cores'
 ylabel='Speedup'
-output_file=f'./Report/figures/openmpi_{scheduling}_{chunk_size}_chunksize_{nb_executions}_executions.png'
-title=f'(OPENMPI) Speedup for {scheduling} scheduling with chunk size of {chunk_size} with {nb_hosts_max} different hosts ({nb_executions} executions)'
+output_file=f'./Report/figures/openmpi_{scheduling}_{chunk_size}_chunksize_{nb_hosts_max}_nbhosts.png'
+title=f'(OPENMPI) Speedup for {scheduling} scheduling with chunk size of {chunk_size} with {nb_hosts_max} different hosts'
 
 # READ DATA
 with open(data_file) as f:
@@ -31,15 +30,15 @@ with open(data_file) as f:
     df = pd.read_csv(f, header=0, names=['nb_hosts', 'nb_threads_per_host', 'time', 'speedup'])
 
 # DISPLAY DATA
-data = df.groupby(["nbprocs"],as_index=False).agg(
+data = df.groupby(["nb_hosts"],as_index=False).agg(
     min=pd.NamedAgg(column="speedup", aggfunc="min"),
     max=pd.NamedAgg(column="speedup", aggfunc="max"),
     mean=pd.NamedAgg(column="speedup", aggfunc="mean"))
 data.reset_index(inplace=True)
-ax = data.plot(x='nbprocs', y='mean', style='-', color='blue', label='Average Speedup', marker='o')
-ax.fill_between(x='nbprocs', y1='min', y2='max', data=data,
+ax = data.plot(x='nb_hosts', y='mean', style='-', color='blue', label='Average Speedup', marker='o')
+ax.fill_between(x='nb_hosts', y1='min', y2='max', data=data,
                 color=mpl.colors.to_rgba('red', 0.15))
-ax.plot(np.array(data['nbprocs']), np.array(data['nbprocs']), linestyle='--', color='r', label='Ideal Speedup')
+ax.plot(np.array(data['nb_hosts']), np.array(data['nb_hosts']), linestyle='--', color='r', label='Ideal Speedup')
 
 plt.xlabel(xlabel)
 plt.ylabel(ylabel)
