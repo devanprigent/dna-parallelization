@@ -3,8 +3,10 @@
  *
  * INF560 X2016
  */
+
 #include <string.h>
 #include <stdio.h>
+#include <stdint.h>
 #include <stdlib.h>
 #include <fcntl.h>
 #include <unistd.h>
@@ -13,7 +15,7 @@
 
 #include "cuda_stuff.cuh"
 
-#define APM_DEBUG 1
+#define APM_DEBUG 0
 
 char *
 read_input_file(char *filename, int *size)
@@ -68,74 +70,64 @@ read_input_file(char *filename, int *size)
     return buf;
 }
 
-#define MIN3(a, b, c) ((a) < (b) ? ((a) < (c) ? (a) : (c)) : ((b) < (c) ? (b) : (c)))
-
-int levenshtein(char *s1, char *s2, int len, int *column)
+__global__ void doLevenshtein(int *pattern_size, int *buf_size, char *devicePattern, char *deviceBuf, int *deviceResult, int *deviceColumns)
 {
-    unsigned int x, y, lastdiag, olddiag;
+    int buf_size_val = *buf_size;
+    int pattern_size_val = *pattern_size;
 
-    for (y = 1; y <= len; y++)
-    {
-        column[y] = y;
-    }
-    for (x = 1; x <= len; x++)
-    {
-        column[0] = x;
-        lastdiag = x - 1;
-        for (y = 1; y <= len; y++)
-        {
-            olddiag = column[y];
-            column[y] = MIN3(
-                column[y] + 1,
-                column[y - 1] + 1,
-                lastdiag + (s1[y - 1] == s2[x - 1] ? 0 : 1));
-            lastdiag = olddiag;
-        }
-    }
-    return (column[len]);
-}
-
-__global__ void doLevenshtein(int pattern_size, int buf_size, char *devicePattern, char *deviceBuf, int *deviceResult)
-{
     int idx = blockIdx.x * blockDim.x + threadIdx.x;
-
-    if (idx < buf_size - pattern_size)
+    if (idx < buf_size_val - pattern_size_val)
     {
-        printf("before malloc inside kernel function");
-        int *column = (int *)malloc((pattern_size + 1) * sizeof(int));
-        printf("after malloc inside kernel function");
+        int *column = deviceColumns + idx * buf_size_val;
         int distance = 0;
 
         // Calculate the Levenshtein distance
         unsigned int x, y, lastdiag, olddiag;
 
-        for (y = 1; y <= pattern_size; y++)
+        for (y = 1; y <= pattern_size_val; y++)
         {
             column[y] = y;
         }
 
-        for (x = 1; x <= pattern_size; x++)
+        for (x = 1; x <= pattern_size_val; x++)
         {
             column[0] = x;
             lastdiag = x - 1;
-
-            for (y = 1; y <= pattern_size; y++)
+            for (y = 1; y <= pattern_size_val; y++)
             {
                 olddiag = column[y];
-                column[y] = min(min(column[y] + 1, column[y - 1] + 1), lastdiag + (devicePattern[y - 1] == deviceBuf[idx + x - 1] ? 0 : 1));
+
+                column[y] = column[y] + 1;
+                if (column[y - 1] + 1 < column[y])
+                {
+                    column[y] = column[y - 1] + 1;
+                }
+
+                int sub_cost = 1;
+                if (devicePattern[y - 1] == deviceBuf[idx + x - 1])
+                {
+                    sub_cost = 0;
+                }
+
+                if (lastdiag + sub_cost < column[y])
+                {
+                    column[y] = lastdiag + sub_cost;
+                }
                 lastdiag = olddiag;
             }
         }
-
-        distance = column[pattern_size];
+        distance = column[pattern_size_val];
         deviceResult[idx] = distance;
-        free(column);
     }
 }
 
-__global__ void cuda_hello()
+__global__ void incrementResults(int *deviceResult, int *pattern_size, int *buf_size)
 {
-    printf("Hello World du GPU\n");
+    int pattern_size_val = *pattern_size;
+    int buf_size_val = *buf_size;
+    int calc = pattern_size_val + buf_size_val;
+    int idx = blockIdx.x * blockDim.x + threadIdx.x;
+    deviceResult[idx] = calc - calc + 1;
 }
 
 int main(int argc, char **argv)
@@ -225,16 +217,13 @@ int main(int argc, char **argv)
      * BEGIN MAIN LOOP
      ******/
 
-    // CUDA SETUP
-    int blockSize = 1024;
-    int numBlocks = ceil(n_bytes / blockSize);
-
     // device variables
     char *deviceBuf;
     char *devicePattern;
     int *deviceResult;
     int *deviceBufSize;
     int *devicePatternSize;
+    int *deviceColumns;
 
     /* Timer start */
     gettimeofday(&t1, NULL);
@@ -253,61 +242,44 @@ int main(int argc, char **argv)
         // CUDA START
 
         // cuda allocs
+        printf("cuda allocs\n");
         deviceBuf = NULL;
-        cudaMalloc((void **)&deviceBuf, n_bytes * sizeof(char));
-        cudaMemcpy(deviceBuf, buf, n_bytes * sizeof(char), cudaMemcpyHostToDevice);
+        gpuErrchk(cudaMalloc((void **)&deviceBuf, n_bytes * sizeof(char)));
+        gpuErrchk(cudaMemcpy(deviceBuf, buf, n_bytes * sizeof(char), cudaMemcpyHostToDevice));
 
         devicePattern = NULL;
-        cudaMalloc((void **)&devicePattern, size_pattern * sizeof(char));
-        cudaMemcpy(devicePattern, pattern[i], size_pattern * sizeof(char), cudaMemcpyHostToDevice);
+        gpuErrchk(cudaMalloc((void **)&devicePattern, size_pattern * sizeof(char)));
+        gpuErrchk(cudaMemcpy(devicePattern, pattern[i], size_pattern * sizeof(char), cudaMemcpyHostToDevice));
 
         deviceResult = NULL;
-        cudaMalloc((void **)&deviceResult, n_bytes * sizeof(int));
-        cudaMemcpy(deviceResult, hostResult, n_bytes * sizeof(int), cudaMemcpyHostToDevice);
+        gpuErrchk(cudaMalloc((void **)&deviceResult, n_bytes * sizeof(int)));
+        gpuErrchk(cudaMemcpy(deviceResult, hostResult, n_bytes * sizeof(int), cudaMemcpyHostToDevice));
 
-        cudaMalloc((void **)&deviceBufSize, sizeof(int));
-        cudaMemcpy(deviceBufSize, &n_bytes, sizeof(int), cudaMemcpyHostToDevice);
+        deviceBufSize = NULL;
+        gpuErrchk(cudaMalloc((void **)&deviceBufSize, sizeof(int)));
+        gpuErrchk(cudaMemcpy(deviceBufSize, &n_bytes, sizeof(int), cudaMemcpyHostToDevice));
 
-        cudaMalloc((void **)&devicePatternSize, sizeof(int));
-        cudaMemcpy(devicePatternSize, &size_pattern, sizeof(int), cudaMemcpyHostToDevice);
+        devicePatternSize = NULL;
+        gpuErrchk(cudaMalloc((void **)&devicePatternSize, sizeof(int)));
+        gpuErrchk(cudaMemcpy(devicePatternSize, &size_pattern, sizeof(int), cudaMemcpyHostToDevice));
 
+        deviceColumns = NULL;
+        gpuErrchk(cudaMalloc((void **)&deviceColumns, n_bytes * sizeof(char) * size_pattern));
+        printf("cuda allocs done\n");
+
+        // CUDA SETUP
+        int blockSize = 1024;
+        int numBlocks = ceil(n_bytes / blockSize) + 1;
+        printf("size_pattern = %d, n_bytes = %d\n", size_pattern, n_bytes);
+
+        // DEBUG
 #if APM_DEBUG
-        int total_memory_required = (sizeof(int) * (2 + n_bytes)) + (sizeof(char) * (n_bytes + size_pattern));
+        int total_memory_required = (sizeof(int) * (2 + (1 + size_pattern * sizeof(char)) * n_bytes)) + (sizeof(char) * (n_bytes + size_pattern));
         double total_memory_gb = (double)total_memory_required / (1024 * 1024 * 1024);
-
         printf("Total memory required on GPU = %.2f GB\n", total_memory_gb);
-#endif
 
-        // cuda kernel
-        // doLevenshtein<<<numBlocks, blockSize>>>(*devicePatternSize, *deviceBufSize, devicePattern, deviceBuf, deviceResult);
-        cuda_hello<<<1, 1>>>();
-        cudaError_t cudaerr = cudaDeviceSynchronize();
-        if (cudaerr != cudaSuccess)
-        {
-            printf("kernel launch failed with error \"%s\".\n",
-                   cudaGetErrorString(cudaerr));
-        }
+        printf("blockSize = %d, numBlocks = %d, total thread number = %d\n", blockSize, numBlocks, blockSize * numBlocks);
 
-        // get results from device to host
-        cudaMemcpy(hostResult, deviceResult, n_bytes * sizeof(int), cudaMemcpyDeviceToHost);
-
-        // Free memory
-        cudaFree(deviceBuf);
-        cudaFree(devicePattern);
-        cudaFree(deviceResult);
-        cudaFree(deviceBufSize);
-        cudaFree(devicePatternSize);
-
-        // sum up results
-        int sum = 0;
-        for (int k = 0; k < n_bytes; k++)
-        {
-            sum += hostResult[k];
-        }
-        printf("Sum = %d\n", sum);
-        n_matches[i] = sum;
-
-#if APM_DEBUG
         int deviceCount;
         cudaGetDeviceCount(&deviceCount);
 
@@ -330,13 +302,44 @@ int main(int argc, char **argv)
             int maxBlocksY = deviceProp.maxGridSize[1];
             int maxBlocksZ = deviceProp.maxGridSize[2];
 
-            int maxBlocks = maxBlocksX * maxBlocksY * maxBlocksZ;
-            printf("  Max Number of Blocks in Grid: %d\n", maxBlocks);
+            uint64_t maxBlocks = maxBlocksX * maxBlocksY * maxBlocksZ;
+            printf("  Max Number of Blocks in Grid: %lu\n", maxBlocks);
 
             cudaDeviceSynchronize();
         }
 #endif
-        // CUDA STOP
+
+        // cuda kernel
+
+        printf("cuda before kernel launch\n");
+        cudaGetLastError();
+        doLevenshtein<<<numBlocks, blockSize>>>(devicePatternSize, deviceBufSize, devicePattern, deviceBuf, deviceResult, deviceColumns);
+        // incrementResults<<<numBlocks, blockSize>>>(deviceResult, devicePatternSize, deviceBufSize);
+        gpuErrchk(cudaPeekAtLastError());
+        gpuErrchk(cudaDeviceSynchronize());
+
+        printf("cuda after kernel synchronized\n");
+        // get results from device to host
+        cudaMemcpy(hostResult, deviceResult, n_bytes * sizeof(int), cudaMemcpyDeviceToHost);
+
+        // Free memory
+        gpuErrchk(cudaFree(deviceBuf));
+        gpuErrchk(cudaFree(devicePattern));
+        gpuErrchk(cudaFree(deviceResult));
+        gpuErrchk(cudaFree(deviceBufSize));
+        gpuErrchk(cudaFree(devicePatternSize));
+        gpuErrchk(cudaFree(deviceColumns));
+
+        // sum up results
+        int sum = 0;
+        for (int k = 0; k < n_bytes; k++)
+        {
+            sum += hostResult[k];
+        }
+        printf("Sum = %d\n", sum);
+        n_matches[i] = sum;
+
+        // CUDA ENDS
     }
 
     /* Timer stop */

@@ -222,6 +222,14 @@ int main(int argc, char **argv)
 
             if (distance <= approx_factor)
             {
+                char pattern_test[size];
+                strncpy(pattern_test, pattern[i], size);
+
+                char buf_test[size];
+                strncpy(buf_test, &buf[j], size);
+
+                printf("Match found at index %d !\n", j);
+                printf("%s = %s", pattern_test, buf_test);
                 n_matches[i]++;
             }
         }
