@@ -18,7 +18,6 @@ pattern_dna="./dna/line_chrY.fa"
 result_folder="./scripts/logs/"
 
 # COMPUTING
-
 for nb_hosts in $(seq $nb_hosts_max); do
     for nb_threads_per_host in $(seq $nb_threads_max_per_host); do
         mpirun -np $nb_hosts -hostfile "./src/machines" ./${program} $nb_threads_per_host $approximation_factor $dna_database $pattern_dna > "${result_folder}${program}_${nb_hosts}_${nb_threads_per_host}.log"
