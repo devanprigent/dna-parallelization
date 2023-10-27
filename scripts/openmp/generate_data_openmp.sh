@@ -1,7 +1,7 @@
 #!/bin/bash
 
 # ARGUMENTS
-if [ $# -lt 3 ]; then
+if [ $# -lt 2 ]; then
   echo "Usage: generate_data_openmp.sh <program> <result_file>"
   exit 1
 else

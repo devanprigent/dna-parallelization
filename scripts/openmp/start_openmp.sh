@@ -15,7 +15,7 @@ type_parallelization="openmp"
 program="apm_openmp"
 nthreads=$(nproc)
 ncores=$(echo "$nthreads/2" | bc)
-pattern_path="./Report/data/working_${type_parallelization}_${ncores}_cores_${scheduling}_${chunk_size}_chunk"
+pattern_path="./Report/data/${type_parallelization}_${ncores}_cores_${scheduling}_${chunk_size}_chunk"
 
 # SETTING
 if [ -d "./scripts/logs" ]; then
@@ -45,14 +45,14 @@ echo "[INFO] END COMPUTING DATA"
 ## GATHER ALL DATA IN ONE FILE
 echo "----------------------------"
 echo "[INFO] START FORMATING DATA"
-python3 ./scripts/common/2_format_data.py "$pattern_path" $nb_executions
+python3 ./scripts/common/format_data.py "$pattern_path" $nb_executions
 echo "[INFO] END FORMATING DATA"
 
 ## DISPLAY DATA
 echo "----------------------------"
 echo "[INFO] START DISPLAYING DATA"
 data_file="${pattern_path}_final.txt"
-python3 ./scripts/common/3_display_data.py "$data_file" "$ncores" "$type_parallelization" "$nb_executions" "$scheduling" "$chunk_size" 
+python3 ./scripts/common/display_data.py "$data_file" "$ncores" "$type_parallelization" "$nb_executions" "$scheduling" "$chunk_size" 
 echo "[INFO] END DISPLAYING DATA"
 
 # CLEANING

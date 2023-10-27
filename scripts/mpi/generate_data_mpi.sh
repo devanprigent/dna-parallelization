@@ -1,12 +1,13 @@
 #!/bin/bash
 
 # ARGUMENTS
-if [ $# -lt 3 ]; then
-  echo "Usage: generate_data_mpi.sh <program> <result_file>"
+if [ $# -ne 3 ]; then
+  echo "Usage: generate_data_mpi.sh <program> <result_file> <nprocs>"
   exit 1
 else
   program=$1
   result_file=$2
+  nprocs=$3
 fi
 
 # SETTING
