@@ -113,7 +113,6 @@ int main(int argc, char **argv)
     MPI_Comm_size(MPI_COMM_WORLD, &size);
 
     // Définir le nombre de threads
-    omp_set_num_threads(6);
 
     /* Check number of arguments */
     if (argc < 4)
@@ -124,14 +123,18 @@ int main(int argc, char **argv)
         return 1;
     }
 
+    /* Get the number of thread */
+    int nb_threads = atoi(argv[1]);
+    omp_set_num_threads(nb_threads);
+
     /* Get the distance factor */
-    approx_factor = atoi(argv[1]);
+    approx_factor = atoi(argv[2]);
 
     /* Grab the filename containing the target text */
-    filename = argv[2];
+    filename = argv[3];
 
     /* Get the number of patterns that the user wants to search for */
-    nb_patterns = argc - 3;
+    nb_patterns = argc - 4;
 
     /* Fill the pattern array */
     pattern = (char **)malloc(nb_patterns * sizeof(char *));

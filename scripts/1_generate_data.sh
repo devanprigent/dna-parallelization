@@ -36,7 +36,7 @@ for nb_th in $(seq $nth_max); do
     elif [ "$type_parallelization" == "mpi" ]; then
       mpirun -np $nb_th -hostfile "./src/machines" ./${program} 1 $dna_database $pattern1 > "${result_folder}${program}_${approximation_factor}_${nb_th}.log"
     elif [ "$type_parallelization" == "openmpi" ]; then
-      mpirun -np $nb_th -hostfile "./src/machines" ./${program} 1 $dna_database $pattern1 > "${result_folder}${program}_${approximation_factor}_${nb_th}.log"
+      mpirun -np $nprocs -hostfile "./src/machines" ./${program} $nb_th 1 $dna_database $pattern1 > "${result_folder}${program}_${approximation_factor}_${nb_th}.log"
     fi
 done
 
