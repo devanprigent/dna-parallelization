@@ -15,12 +15,8 @@ if len(sys.argv) > 1:
     if type_parallelization == "openmp":
         scheduling = sys.argv[5]
         chunk_size = sys.argv[6]
-    elif type_parallelization == "mpi":
+    elif type_parallelization == "mpi" or type_parallelization == "openmpi":
         nhosts=sys.argv[5]
-    elif type_parallelization == "openmpi":
-        scheduling = sys.argv[5]
-        chunk_size = sys.argv[6]
-        nhosts=sys.argv[7]
 
 else:
     print("Usage: script_display.py <data_file> <nb_cores> <type_parallelization> <nb_executions> <scheduling> <chunk_size>")
@@ -38,8 +34,8 @@ elif type_parallelization == "mpi":
     output_file=f'./Report/figures/working_{type_parallelization}_{nb_executions}_executions.png'
     title=f'(MPI) Speedup with {nhosts} different hosts ({nb_executions} executions)'
 elif type_parallelization == "openmpi":
-    output_file=f'./Report/figures/working_{type_parallelization}_{scheduling}_{chunk_size}_chunksize_{nb_executions}_executions.png'
-    title=f'(OPENMPI) Speedup for {scheduling} scheduling with chunk size of {chunk_size} with {nhosts} different hosts ({nb_executions} executions)'
+    output_file=f'./Report/figures/working_{type_parallelization}_{nb_executions}_executions.png'
+    title=f'(OpenMPI) Speedup with {nhosts} different hosts ({nb_executions} executions)'
 
 # READ DATA
 with open(data_file) as f:
@@ -64,4 +60,4 @@ plt.title(title)
 plt.grid(True)
 plt.legend()
 plt.savefig(output_file)
-#plt.show()
+plt.show()
