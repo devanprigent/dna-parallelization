@@ -13,4 +13,4 @@
 ./scripts/openmp/start_openmp.sh 10 "guided" 1024
 
 # MPI
-./scripts/mpi/start_mpi.sh 10 24
+#./scripts/mpi/start_mpi.sh 10 24
