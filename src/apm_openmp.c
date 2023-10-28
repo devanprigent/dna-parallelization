@@ -36,7 +36,7 @@ read_input_file(char *filename, int *size)
     /* TODO check return of lseek */
 
 #if APM_DEBUG
-    printf("File length: %ld\n", fsize);
+    printf("File length: %lld\n", fsize);
 #endif
 
     /* Allocate data to copy the target text */
@@ -78,7 +78,6 @@ int levenshtein(char *s1, char *s2, int len, int *column)
     {
         column[y] = y;
     }
-
     for (x = 1; x <= len; x++)
     {
         column[0] = x;
@@ -202,13 +201,11 @@ int main(int argc, char **argv)
             return 1;
         }
 
-        int local_matches;
-
 #pragma omp parallel for schedule(SCHEDULING, CHUNK_SIZE) firstprivate(column, size_pattern, pattern, n_bytes)
         for (j = 0; j < n_bytes; j++)
         {
             int distance = 0;
-            int size = size_pattern;
+            int size;
             int *local_column = (int *)malloc((size_pattern + 1) * sizeof(int));
 
 #if APM_DEBUG
@@ -218,16 +215,16 @@ int main(int argc, char **argv)
             }
 #endif
 
+            size = size_pattern;
             if (n_bytes - j < size_pattern)
             {
-                size = n_bytes - j;
+                continue;
             }
 
             distance = levenshtein(pattern[i], &buf[j], size, local_column);
 
             if (distance <= approx_factor)
             {
-                // Increment counter atomically
 #pragma omp atomic
                 n_matches[i]++;
             }
