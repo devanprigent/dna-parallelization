@@ -9,8 +9,8 @@
 #include <fcntl.h>
 #include <unistd.h>
 #include <sys/time.h>
-#include <omp.h>
 #include <mpi.h>
+#include <math.h>
 #define APM_DEBUG 0
 
 char *
@@ -107,7 +107,8 @@ int main(int argc, char **argv)
     double duration;
     int n_bytes;
     int *n_matches;
-    MPI_Init(&argc, &argv);
+    int required;
+    MPI_Init_thread(&argc, &argv, MPI_THREAD_MULTIPLE, &required);
     int rank, size;
     MPI_Comm_rank(MPI_COMM_WORLD, &rank);
     MPI_Comm_size(MPI_COMM_WORLD, &size);
@@ -121,18 +122,14 @@ int main(int argc, char **argv)
         return 1;
     }
 
-    /* Get the number of thread */
-    int nb_threads = atoi(argv[1]);
-    omp_set_num_threads(nb_threads);
-
     /* Get the distance factor */
-    approx_factor = atoi(argv[2]);
+    approx_factor = atoi(argv[1]);
 
     /* Grab the filename containing the target text */
-    filename = argv[3];
+    filename = argv[2];
 
     /* Get the number of patterns that the user wants to search for */
-    nb_patterns = argc - 4;
+    nb_patterns = argc - 3;
 
     /* Fill the pattern array */
     pattern = (char **)malloc(nb_patterns * sizeof(char *));
@@ -209,43 +206,43 @@ int main(int argc, char **argv)
                     (size_pattern + 1) * sizeof(int));
             return 1;
         }
-
-        int data_per_process = n_bytes / size;
-        // printf("data_per_process = %d\n",data_per_process);
+        if (rank == 0)
+        {
+        }
+        int data_per_process = ceil((double)n_bytes / size);
         int start_index = rank * data_per_process;
-        // printf("start_index = %d\n",start_index);
-        int end_index = (rank == size - 1) ? n_bytes : start_index + data_per_process;
-        // printf("end_index = %d\n",end_index);
-        int local_match_count = 0;
-        // printf("local_match_count = %d\n",local_match_count);
+        int end_index = (rank + 1) * data_per_process - 1;
 
-#pragma omp parallel for schedule(SCHEDULING, CHUNK_SIZE) firstprivate(column, size_pattern, pattern, n_bytes)
+        if (end_index > n_bytes)
+        {
+            end_index = n_bytes;
+        }
+        int local_match_count = 0;
+
         for (int j = start_index; j < end_index; j++)
         {
             int distance = 0;
             int size;
-            int *local_column = (int *)malloc((size_pattern + 1) * sizeof(int));
 
             size = size_pattern;
             if (n_bytes - j < size)
             {
-                size = n_bytes - j;
+                continue;
             }
 
-            distance = levenshtein(pattern[0], &buf[j], size, local_column);
+            distance = levenshtein(pattern[0], &buf[j], size, column);
+            // printf("I am process %d, currently Processing %s and %s\n",rank,pattern[0],&buf[j]);
 
             if (distance <= approx_factor)
             {
-#pragma omp atomic
+                // printf("I am process %d, found a match at pattern %s with distance %d\n",rank,&buf[j],distance);
                 local_match_count++;
             }
-
-            free(local_column);
         }
 
         // Reduction operation to sum all local counters
         int total_match_count = 0;
-        //  printf("My rank is %d and I have a local count of = %d \n ",rank,local_match_count);
+        // printf("My rank is %d :I started at %d and I finished at %d. I have a local count of = %d \n ",rank,start_index,end_index,local_match_count);
         MPI_Reduce(&local_match_count, &total_match_count, 1, MPI_INT, MPI_SUM, 0, MPI_COMM_WORLD);
 
         if (rank == 0)
