@@ -2,12 +2,12 @@
 
 # ARGUMENTS
 if [ $# -ne 4 ]; then
-  echo "Usage: start_openmp_mpi.sh <scheduling> <chunk_size> <nb_hosts_max> <nb_threads_max_per_host>"
+  echo "Usage: start_openmp_mpi.sh <scheduling> <chunk_size> <nprocs>"
   exit 1
 else
   scheduling=$1
   chunk_size=$2
-  nb_hosts_max=$3
+  nprocs=$3
   nb_threads_max_per_host=$4
 fi
 
@@ -26,7 +26,7 @@ mkdir -p "./scripts/logs"
 # COMPILATION
 echo "----------------------------"
 echo "[INFO] START COMPILATION"
-mpicc -fopenmp -o "$program" "./src/${program}.c" -DSCHEDULING=$scheduling -DCHUNK_SIZE=$chunk_size
+mpicc -fopenmp -o "$program" "./src/${program}.c" -DSCHEDULING=$scheduling -DCHUNK_SIZE=$chunk_size -lm
 echo "[INFO] COMPILATED"
 
 # SCRIPTS
@@ -38,13 +38,13 @@ echo "[INFO] TYPE OF PARALLELIZATION = ${type_parallelization} ; SCHEDULING = ${
 echo "----------------------------"
 echo "[INFO] START COMPUTING DATA"
 output_file="${pattern_path}_final.txt"
-./scripts/openmpi/generate_data_openmpi.sh "$program" "$output_file" $nb_hosts_max $nb_threads_max_per_host
+./scripts/mpi/generate_data_mpi.sh "$program" "$output_file" $nprocs
 echo "[INFO] END COMPUTING DATA"
 
 ## DISPLAY DATA
 echo "----------------------------"
 echo "[INFO] START DISPLAYING DATA"
-python3 ./scripts/openmpi/display_data_openmp_mpi.py "$output_file" "$scheduling" "$chunk_size" $nb_hosts_max $nb_threads_max_per_host
+python3 ./scripts/openmpi/display_data_openmp_mpi.py "$output_file" "$scheduling" "$chunk_size" $nprocs $nb_threads_max_per_host
 echo "[INFO] END DISPLAYING DATA"
 
 # CLEANING
