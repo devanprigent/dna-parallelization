@@ -12,7 +12,7 @@ fi
 # SETTING
 approximation_factor=1
 dna_database="./dna/U00096.3.fasta"
-pattern_dna="CCAGTTCCCTTCTGGAATTTAGGGGCCCTGGGACAGCCCTGTACATGAGC"
+pattern_dna="AAAAAAA"
 result_folder="./scripts/logs/"
 export GOMP_CPU_AFFINITY=$(hwloc-calc --physical-output --intersect PU --no-smt all)
 
