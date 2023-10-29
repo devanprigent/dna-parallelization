@@ -28,13 +28,13 @@ ylabel='Speedup'
 output_file = ""
 
 if type_parallelization == "openmp":
-    output_file=f'./Report/figures/working_{type_parallelization}_{ncores}_cores_{scheduling}_{chunk_size}_chunksize_{nb_executions}_executions.png'
+    output_file=f'./Report/figures/{type_parallelization}_{ncores}_cores_{scheduling}_{chunk_size}_chunksize_{nb_executions}_executions.png'
     title=f'(OPENMP) Speedup for {scheduling} scheduling with chunk size of {chunk_size} ({nb_executions} executions)'
 elif type_parallelization == "mpi":
-    output_file=f'./Report/figures/working_{type_parallelization}_{nb_executions}_executions.png'
+    output_file=f'./Report/figures/{type_parallelization}_{nb_executions}_executions.png'
     title=f'(MPI) Speedup with {nhosts} different hosts ({nb_executions} executions)'
 elif type_parallelization == "openmpi":
-    output_file=f'./Report/figures/working_{type_parallelization}_{nb_executions}_executions.png'
+    output_file=f'./Report/figures/{type_parallelization}_{nb_executions}_executions.png'
     title=f'(OpenMPI) Speedup with {nhosts} different hosts ({nb_executions} executions)'
 
 # READ DATA
