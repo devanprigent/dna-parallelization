@@ -209,7 +209,7 @@ int main(int argc, char **argv)
 
         }
         int data_per_process = ceil((double)n_bytes / size);
-        int start_index = rank * data_per_process;
+        int start_index = rank * data_per_process-1;
         int end_index = (rank+1) * data_per_process-1;
 
         if (end_index > n_bytes) {
@@ -233,7 +233,7 @@ int main(int argc, char **argv)
 
             if (distance <= approx_factor)
             {
-                //printf("I am process %d, found a match at pattern %s with distance %d\n",rank,&buf[j],distance);
+            //printf("I am process %d, found a match at pattern %s with distance %d\n",rank,&buf[j],distance);
                 local_match_count++;
             }
         }
