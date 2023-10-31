@@ -228,14 +228,25 @@ int main(int argc, char **argv)
                 continue;
             }
 
-            distance = levenshtein(pattern[0], &buf[j], size, column);
-            //printf("I am process %d, currently Processing %s and %s\n",rank,pattern[0],&buf[j]);
+            int substringLength = size;
+            char *substring = (char *)malloc((substringLength + 1) * sizeof(char));
+            if (substring == NULL) {
+                fprintf(stderr, "Memory allocation failed\n");
+                exit(EXIT_FAILURE);
+            }
+            strncpy(substring, &buf[j], substringLength);
+            substring[substringLength] = '\0';
+
+            distance = levenshtein(pattern[0], substring, size, column);
+            //printf("I am process %d, currently Processing %s and %s\n",rank,pattern[0],substring);
 
             if (distance <= approx_factor)
             {
             //printf("I am process %d, found a match at pattern %s with distance %d\n",rank,&buf[j],distance);
                 local_match_count++;
             }
+                free(substring);
+
         }
 
         // Reduction operation to sum all local counters
