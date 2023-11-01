@@ -24,7 +24,7 @@ fi
 mkdir -p "./scripts/logs"
 
 # COMPILATION
-mpicc -o "$program" "./src/${program}.c" -lm
+mpicc -o "$program" "./src/${program}.c" -lm -fopenmp
 
 # SCRIPTS
 echo "----------------------------"
