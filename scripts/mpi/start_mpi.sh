@@ -13,8 +13,6 @@ fi
 nhosts=$(wc -l "./src/machines" | awk '{print $1}')
 type_parallelization="mpi"
 program="apm_mpi"
-nthreads=$(nproc)
-ncores=$(echo "$nthreads/2" | bc)
 pattern_path="./Report/data/${type_parallelization}_${nprocs}_procs"
 
 # SETTING
@@ -52,7 +50,7 @@ echo "[INFO] END FORMATING DATA"
 echo "----------------------------"
 echo "[INFO] START DISPLAYING DATA"
 data_file="${pattern_path}_final.txt"
-python3 ./scripts/common/display_data.py "$data_file" "$ncores" "$type_parallelization" "$nb_executions" "$nhosts"
+python3 ./scripts/common/display_data.py "$data_file" "$type_parallelization" "$nb_executions" "$nhosts" "$nprocs"
 echo "[INFO] END DISPLAYING DATA"
 
 # CLEANING
