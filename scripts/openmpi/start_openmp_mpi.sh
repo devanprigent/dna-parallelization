@@ -1,7 +1,7 @@
 #!/bin/bash
 
 # ARGUMENTS
-if [ $# -ne 2 ]; then
+if [ $# -ne 4 ]; then
   echo "Usage: start_openmp_mpi.sh <nb_executions> <nprocs> <scheduling> <chunk_size>"
   exit 1
 else
