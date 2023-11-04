@@ -16,9 +16,14 @@ if len(sys.argv) > 1:
         ncores = sys.argv[4]
         scheduling = sys.argv[5]
         chunk_size = sys.argv[6]
-    elif type_parallelization == "mpi" or type_parallelization == "openmpi":
+    elif type_parallelization == "mpi":
         nhosts=sys.argv[4]
         nprocs=sys.argv[5]
+    elif type_parallelization == "openmpi":
+        nhosts=sys.argv[4]
+        nprocs=sys.argv[5]
+        scheduling = sys.argv[6]
+        chunk_size = sys.argv[7]
 
 else:
     print("Usage: script_display.py <data_file> <nb_cores> <type_parallelization> <nb_executions> <scheduling> <chunk_size>")
@@ -33,8 +38,8 @@ if type_parallelization == "openmp":
     output_file=f'./Report/figures/{type_parallelization}_{ncores}_cores_{scheduling}_{chunk_size}_chunksize_{nb_executions}_executions.png'
     title=f'(OPENMP) Speedup for {scheduling} scheduling with chunk size of {chunk_size} ({nb_executions} executions)'
 elif type_parallelization == "mpi":
-    output_file=f'./Report/figures/{type_parallelization}_{nprocs}_nprocs_{nb_executions}_executions.png'
-    title=f'(MPI) Speedup with {nhosts} different hosts ({nb_executions} executions)'
+    output_file=f'./Report/figures/{type_parallelization}_{nprocs}_nprocs_{scheduling}_{chunk_size}_chunksize_{nb_executions}_executions.png'
+    title=f'(MPI) Speedup with {nhosts} different hosts for {scheduling} scheduling with chunk size of {chunk_size} ({nb_executions} executions)'
 elif type_parallelization == "openmpi":
     output_file=f'./Report/figures/{type_parallelization}_{nprocs}_nprocs_{nb_executions}_executions.png'
     title=f'(OpenMPI) Speedup with {nhosts} different hosts ({nb_executions} executions)'
