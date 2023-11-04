@@ -12,6 +12,9 @@
 # ./scripts/openmp/start_openmp.sh 10 "guided" 3
 # ./scripts/openmp/start_openmp.sh 10 "guided" 1024
 
+# OpenMPI
+./scripts/openmpi/start_openmp_mpi.sh 10 4 "static" 1
+
 # MPI
 ./scripts/mpi/start_mpi.sh 10 4
 ./scripts/mpi/start_mpi.sh 10 6
@@ -19,6 +22,3 @@
 ./scripts/mpi/start_mpi.sh 10 10
 ./scripts/mpi/start_mpi.sh 10 16
 ./scripts/mpi/start_mpi.sh 10 24
-
-# OpenMPI
-./scripts/openmpi/start_openmp_mpi.sh 10 24

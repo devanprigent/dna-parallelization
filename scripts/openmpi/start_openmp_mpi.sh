@@ -2,11 +2,13 @@
 
 # ARGUMENTS
 if [ $# -ne 2 ]; then
-  echo "Usage: start_openmp_mpi.sh <nb_executions> <nprocs>"
+  echo "Usage: start_openmp_mpi.sh <nb_executions> <nprocs> <scheduling> <chunk_size>"
   exit 1
 else
   nb_executions=$1
   nprocs=$2
+  scheduling=$3
+  chunk_size=$4
 fi
 
 # VARIABLES
@@ -22,7 +24,7 @@ fi
 mkdir -p "./scripts/logs"
 
 # COMPILATION
-mpicc -o "$program" "./src/${program}.c" -lm -fopenmp
+mpicc -o "$program" "./src/${program}.c" -lm -fopenmp -DSCHEDULING=$scheduling -DCHUNK_SIZE=$chunk_size
 
 # SCRIPTS
 echo "----------------------------"
