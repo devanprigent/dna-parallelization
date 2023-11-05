@@ -17,7 +17,7 @@ temps = list(data.values())
 plt.figure(figsize=(10, 6))
 bars = plt.bar(types, temps, color=custom_colors)
 plt.ylabel('Temps (s)')
-plt.title('Execution Time for different parallelizations methods. \n Benchmark : searching for pattern "AAAAAAA" in E.Coli genome with approximation factor of 1')
+plt.title('Execution Time for different parallelizations methods. \n Searching for pattern "AAAAAAA" in E.Coli genome with approximation factor of 1')
 plt.xticks(rotation=45)
 plt.tight_layout()
 
