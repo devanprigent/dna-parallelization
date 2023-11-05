@@ -1,13 +1,13 @@
 import matplotlib.pyplot as plt
 
 data = {
-    "Séquentiel": 1.42,
+    "Sequential": 1.42,
     "OpenMp 6": 0.282,
     "OpenMp 12": 0.165,
     "OpenMp 24": 0.0916,
     "MPI 6": 0.245,
     "MPI 24": 0.142,
-    "Cuda": 0.148,
+    "Cuda": 0.142,
 }
 
 custom_colors = ['dimgray', 'darkred', 'red', 'firebrick', 'darkgreen', 'green', 'blue']

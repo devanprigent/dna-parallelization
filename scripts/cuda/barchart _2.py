@@ -1,7 +1,7 @@
 import matplotlib.pyplot as plt
 
 data = {
-    "Séquentiel" : 114.071,
+    "Sequential" : 114.071,
     "OpenMp 6" : 20.849,
     "OpenMp 12" : 10.631,
     "OpenMp 24" : 5.98,
@@ -18,7 +18,7 @@ temps = list(data.values())
 plt.figure(figsize=(10, 6))
 bars = plt.bar(types, temps, color=custom_colors)
 plt.ylabel('Temps (s)')
-plt.title('Execution Time for different parallelizations methods. \n Searching for pattern : "AGCTTTTCATTCTGACTGCAACGGGCAATATGTCTCTGTGTGGATTAAAAAAAGAGTGTC"\n in E.Coli genome with approximation factor of 0')
+plt.title('Execution Time for different parallelizations methods. \n Searching for exact pattern : "AGCTTTTCATTCTGACTGCAACGGGCAATATGTCTCTGTGTGGATTAAAAAAAGAGTGTC"\n')
 plt.xticks(rotation=45)
 plt.tight_layout()
 

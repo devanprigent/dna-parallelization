@@ -1,4 +1,3 @@
-% % writefile apm_cuda.cu
 /**
  * APPROXIMATE PATTERN MATCHING
  *
@@ -19,8 +18,8 @@
 #define APM_DEBUG 0
 #define MAX_BLOCK_SIZE 1024
 
-    char *
-    read_input_file(char *filename, int *size)
+char *
+read_input_file(char *filename, int *size)
 {
     char *buf;
     off_t fsize;
@@ -149,8 +148,8 @@ int main(int argc, char **argv)
     int nb_patterns = 0;
     int i;
     char *buf;
-    struct timeval t1, t2;
-    double duration;
+    struct timeval t1, t2, t1bis;
+    double duration, overhead_duration;
     int n_bytes;
     int *n_matches;
 
@@ -300,6 +299,7 @@ int main(int argc, char **argv)
         // DEBUG
 
 #if APM_DEBUG
+        printf("sizeof(int) = %lu\n", sizeof(int));
         printf("size_pattern = %d, size of a column = %lu, n_bytes = %d\n", size_pattern, (size_pattern + 1) * sizeof(int), n_bytes);
         printf("Max Shared Memory Per Block: %lu bytes\n", maxSharedMemory);
         printf("blockSize = %d, numBlocks = %d, total thread number = %d\n", blockSize, numBlocks, blockSize * numBlocks);
@@ -319,6 +319,7 @@ int main(int argc, char **argv)
 #endif
 
         // cuda kernel
+        gettimeofday(&t1bis, NULL);
         cudaGetLastError();
         doLevenshtein<<<numBlocks, blockSize, sharedMemorySize>>>(devicePatternSize, deviceBufSize, deviceApproxFactor, devicePattern, deviceBuf, deviceResult);
         gpuErrchk(cudaPeekAtLastError());
@@ -351,6 +352,10 @@ int main(int argc, char **argv)
     duration = (t2.tv_sec - t1.tv_sec) + ((t2.tv_usec - t1.tv_usec) / 1e6);
 
     printf("APM done in %lf s\n", duration);
+
+    overhead_duration = (t1bis.tv_sec - t1.tv_sec) + ((t1bis.tv_usec - t1.tv_usec) / 1e6);
+
+    printf("Overhead duration = %lf s\n", overhead_duration);
 
     /*****
      * END MAIN LOOP
