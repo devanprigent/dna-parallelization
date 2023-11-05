@@ -220,7 +220,7 @@ int main(int argc, char **argv)
         }
         int local_match_count = 0;
 
-#pragma omp parallel for schedule(SCHEDULING, CHUNK_SIZE) firstprivate(column, size_pattern, pattern, n_bytes)
+#pragma omp parallel for schedule(SCHEDULING, CHUNK_SIZE) firstprivate(column, size_pattern, pattern, n_bytes, start_index, end_index)
         for (int j = start_index; j < end_index; j++)
         {
             int distance = 0;
@@ -243,13 +243,14 @@ int main(int argc, char **argv)
             strncpy(substring, &buf[j], substringLength);
             substring[substringLength] = '\0';
 
-            distance = levenshtein(pattern[0], substring, size, local_column);
+            distance = levenshtein(pattern[i], substring, size, local_column);
 
             if (distance <= approx_factor)
             {
 #pragma omp atomic
                 local_match_count++;
             }
+            free(local_column);
             free(substring);
         }
 

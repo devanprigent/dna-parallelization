@@ -10,7 +10,7 @@
 #include <unistd.h>
 #include <sys/time.h>
 #include <mpi.h>
-#include<math.h>
+#include <math.h>
 #define APM_DEBUG 0
 
 char *
@@ -205,15 +205,16 @@ int main(int argc, char **argv)
                     (size_pattern + 1) * sizeof(int));
             return 1;
         }
-        if(rank==0){
-
+        if (rank == 0)
+        {
         }
         int data_per_process = ceil((double)n_bytes / size);
-        int start_index = rank * data_per_process-1;
-        int end_index = (rank+1) * data_per_process-1;
+        int start_index = rank * data_per_process - 1;
+        int end_index = (rank + 1) * data_per_process - 1;
 
-        if (end_index > n_bytes) {
-        end_index = n_bytes;
+        if (end_index > n_bytes)
+        {
+            end_index = n_bytes;
         }
         int local_match_count = 0;
 
@@ -230,28 +231,28 @@ int main(int argc, char **argv)
 
             int substringLength = size;
             char *substring = (char *)malloc((substringLength + 1) * sizeof(char));
-            if (substring == NULL) {
+            if (substring == NULL)
+            {
                 fprintf(stderr, "Memory allocation failed\n");
                 exit(EXIT_FAILURE);
             }
             strncpy(substring, &buf[j], substringLength);
             substring[substringLength] = '\0';
 
-            distance = levenshtein(pattern[0], substring, size, column);
-            //printf("I am process %d, currently Processing %s and %s\n",rank,pattern[0],substring);
+            distance = levenshtein(pattern[i], substring, size, column);
+            // printf("I am process %d, currently Processing %s and %s\n",rank,pattern[0],substring);
 
             if (distance <= approx_factor)
             {
-            //printf("I am process %d, found a match at pattern %s with distance %d\n",rank,&buf[j],distance);
+                // printf("I am process %d, found a match at pattern %s with distance %d\n",rank,&buf[j],distance);
                 local_match_count++;
             }
-                free(substring);
-
+            free(substring);
         }
 
         // Reduction operation to sum all local counters
         int total_match_count = 0;
-        //printf("My rank is %d :I started at %d and I finished at %d. I have a local count of = %d \n ",rank,start_index,end_index,local_match_count);
+        // printf("My rank is %d :I started at %d and I finished at %d. I have a local count of = %d \n ",rank,start_index,end_index,local_match_count);
         MPI_Reduce(&local_match_count, &total_match_count, 1, MPI_INT, MPI_SUM, 0, MPI_COMM_WORLD);
 
         if (rank == 0)
@@ -260,7 +261,6 @@ int main(int argc, char **argv)
         }
 
         free(column);
-
     }
 
     /* Timer stop */

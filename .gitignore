@@ -30,3 +30,4 @@ scripts/logs/*
 apm
 apm_openmp
 apm_mpi
+apm_openmp_mpi
